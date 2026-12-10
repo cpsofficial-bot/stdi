@@ -1671,16 +1671,16 @@ export const viharaList = [
     kota: "Riau",
     kepalaVihara: null,
   },
-  {
-    id: 60,
-    no: 20,
-    namaVihara: "Cetiya Anathapindika",
-    smb: "SMB KALA",
-    alamat:
-      "Ruko CBD Palm Blok C No.1, kel. Pegadungan, Kec. Kalideres, Jakarta Barat 11830",
-    pengurus: "Romo Thio",
-    noWa: "87740556558",
-    kota: "Jakarta",
-    kepalaVihara: "YM. Bhikkhu Abhasaro",
-  },
+  // {
+  //   id: 60,
+  //   no: 20,
+  //   namaVihara: "Cetiya Anathapindika",
+  //   smb: "SMB KALA",
+  //   alamat:
+  //     "Ruko CBD Palm Blok C No.1, kel. Pegadungan, Kec. Kalideres, Jakarta Barat 11830",
+  //   pengurus: "Romo Thio",
+  //   noWa: "87740556558",
+  //   kota: "Jakarta",
+  //   kepalaVihara: "YM. Bhikkhu Abhasaro",
+  // },
 ];
