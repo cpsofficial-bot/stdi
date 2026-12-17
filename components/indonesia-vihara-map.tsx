@@ -533,345 +533,344 @@ export function IndonesiaViharaMap({
 
   return (
     <section
-      className="map-hero-section wrap"
+      className="map-hero-section map-seamless"
       aria-label="Peta persebaran vihara STDI"
     >
-      <div className="map-stage">
+      <div className="map-seamless-bg" aria-hidden="true">
         <BatikKawungPattern
           id="batik-map-stage"
-          color="#F7C348"
-          opacity={0.095}
+          color="#B45309"
+          opacity={0.055}
         />
-        <ThaiCornerOrnament position="top-right" color="#F7C348" size={145} />
-        <ThaiCornerOrnament position="bottom-left" color="#F7C348" size={130} />
+      </div>
 
-        {/* Centered Header + Summary Counters */}
-        <div className="map-stage-header">
-          <div className="map-header-copy">
-            <h1>
-              Jejaring Dhamma <em>dari Sumatera hingga Papua.</em>
-            </h1>
-            <p>
-              Pilih wilayah pada peta atau menu di bawah untuk zoom langsung ke
-              peta kota lengkap beserta titik lokasi setiap vihara STDI.
-            </p>
-          </div>
+      {/* Centered Header + Summary Counters directly on page */}
+      <div className="wrap map-stage-header">
+        <div className="map-header-copy">
+          <h1>
+            Jejaring Dhamma <em>dari Sumatera hingga Papua.</em>
+          </h1>
+          <p>
+            Pilih wilayah pada peta atau menu di bawah untuk zoom langsung ke
+            peta kota lengkap beserta titik lokasi setiap vihara STDI.
+          </p>
+        </div>
 
-          {/* Centered Summary Counters (Vihara, Sangha, Umat) */}
-          <div
-            className="map-summary-cards"
-            role="region"
-            aria-label="Ringkasan statistik STDI"
-          >
-            <Link href="/vihara" className="map-stat-card">
-              <span className="map-stat-icon">
-                <Building2 size={18} />
-              </span>
-              <div>
-                <strong>{viharaList.length}</strong>
-                <span>Vihara &amp; Cetiya</span>
-              </div>
-            </Link>
+        {/* Centered Summary Counters (Vihara, Sangha, Umat) */}
+        <div
+          className="map-summary-cards"
+          role="region"
+          aria-label="Ringkasan statistik STDI"
+        >
+          <Link href="/vihara" className="map-stat-card">
+            <span className="map-stat-icon">
+              <Building2 size={18} />
+            </span>
+            <div>
+              <strong>{viharaList.length}</strong>
+              <span>Vihara &amp; Cetiya</span>
+            </div>
+          </Link>
 
-            <Link href="/sangha" className="map-stat-card">
-              <span className="map-stat-icon">
-                <Users size={18} />
-              </span>
-              <div>
-                <strong>{sanghaCount}</strong>
-                <span>Anggota Sangha</span>
-              </div>
-            </Link>
+          <Link href="/sangha" className="map-stat-card">
+            <span className="map-stat-icon">
+              <Users size={18} />
+            </span>
+            <div>
+              <strong>{sanghaCount}</strong>
+              <span>Anggota Sangha</span>
+            </div>
+          </Link>
 
-            <div className="map-stat-card">
-              <span className="map-stat-icon">
-                <HeartHandshake size={18} />
-              </span>
-              <div>
-                <strong>{umatCountLabel}</strong>
-                <span>Umat &amp; Simpatisan</span>
-              </div>
+          <div className="map-stat-card">
+            <span className="map-stat-icon">
+              <HeartHandshake size={18} />
+            </span>
+            <div>
+              <strong>{umatCountLabel}</strong>
+              <span>Umat &amp; Simpatisan</span>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Interactive Real Semi-3D Map Canvas + Floating Detail Pop-up */}
-        <div className="map-canvas-grid">
-          <div className="map-svg-wrap">
-            <div className="maplibre-frame">
-              <div ref={mapContainerRef} className="maplibre-canvas" />
-              {!mapReady && (
-                <div className="maplibre-loading">
-                  <span>Memuat peta interaktif Indonesia...</span>
-                </div>
-              )}
+      {/* Full-Bleed Borderless 3D Map seamlessly blended into page */}
+      <div className="maplibre-bleed">
+        <div ref={mapContainerRef} className="maplibre-canvas" />
+        <div className="maplibre-feather-top" aria-hidden="true" />
+        <div className="maplibre-feather-bottom" aria-hidden="true" />
+        {!mapReady && (
+          <div className="maplibre-loading">
+            <span>Memuat peta interaktif Indonesia...</span>
+          </div>
+        )}
 
-              {/* Floating Region Indicator Badge inside Map */}
-              <div className="map-floating-status">
-                <span className="map-status-dot" />
-                <span>
-                  {activeVihara
-                    ? activeVihara.namaVihara
-                    : activeRegion
-                    ? `Peta Kota ${activeRegion.label} · ${activeRegion.count} Vihara`
-                    : `Seluruh Indonesia · ${viharaList.length} Vihara`}
-                </span>
-              </div>
-            </div>
+        {/* Floating Region Indicator Badge */}
+        <div className="map-floating-status">
+          <span className="map-status-dot" />
+          <span>
+            {activeVihara
+              ? activeVihara.namaVihara
+              : activeRegion
+              ? `Peta Kota ${activeRegion.label} · ${activeRegion.count} Vihara`
+              : `Seluruh Indonesia · ${viharaList.length} Vihara`}
+          </span>
+        </div>
+      </div>
 
-            {/* Structured Region Selector Bar (Grouped Dropdown + Prev/Next) */}
-            <div className="map-selector-bar">
-              <div className="map-selector-label">
-                <MapPin size={14} />
-                <span>Wilayah Persebaran</span>
-              </div>
+      {/* Structured Region Selector + Detail Area directly on page */}
+      <div className="wrap map-below-content">
+        <div className="map-selector-bar">
+          <div className="map-selector-label">
+            <MapPin size={14} />
+            <span>Wilayah Persebaran</span>
+          </div>
 
-              <div className="map-selector-controls">
-                <div className="map-dropdown-wrap" ref={dropdownRef}>
-                  <button
-                    type="button"
-                    className={`map-dropdown-trigger ${
-                      dropdownOpen ? "is-open" : ""
-                    }`}
-                    aria-expanded={dropdownOpen}
-                    aria-haspopup="listbox"
-                    onClick={() => setDropdownOpen((o) => !o)}
-                  >
-                    <span className="map-dropdown-value">
-                      {activeRegion ? (
-                        <>
-                          {activeRegion.isInternational && <Globe2 size={14} />}
-                          <strong>{activeRegion.label}</strong>
-                          <small>{activeRegion.count} vihara</small>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={14} />
-                          <strong>Semua Wilayah Indonesia</strong>
-                          <small>{viharaList.length} vihara</small>
-                        </>
-                      )}
-                    </span>
-                    <ChevronDown
-                      size={16}
-                      className={`map-dropdown-chevron ${
-                        dropdownOpen ? "is-open" : ""
-                      }`}
-                    />
-                  </button>
-
-                  {dropdownOpen && (
-                    <div
-                      className="map-dropdown-menu"
-                      role="listbox"
-                      aria-label="Daftar wilayah persebaran vihara STDI"
-                    >
-                      <div className="map-dropdown-group">
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={isAllMode}
-                          className={`map-dropdown-option ${
-                            isAllMode ? "is-selected" : ""
-                          }`}
-                          onClick={() => selectRegion(null)}
-                        >
-                          <span className="map-dropdown-opt-text">
-                            <strong>Semua Wilayah (Tampilan Penuh)</strong>
-                            <small>Lihat peta seluruh Indonesia</small>
-                          </span>
-                          <span className="map-dropdown-opt-count">
-                            {viharaList.length}
-                          </span>
-                        </button>
-                      </div>
-
-                      {groupedDropdown.map(({ group, regions }) => (
-                        <div key={group} className="map-dropdown-group">
-                          <div className="map-dropdown-group-title">
-                            {group}
-                          </div>
-                          {regions.map((region) => {
-                            const isSelected = region.id === selectedRegionId;
-                            return (
-                              <button
-                                key={region.id}
-                                type="button"
-                                role="option"
-                                aria-selected={isSelected}
-                                className={`map-dropdown-option ${
-                                  isSelected ? "is-selected" : ""
-                                }`}
-                                onClick={() => selectRegion(region.id)}
-                              >
-                                <span className="map-dropdown-opt-text">
-                                  <strong>{region.label}</strong>
-                                  <small>{region.subtitle}</small>
-                                </span>
-                                <span className="map-dropdown-opt-count">
-                                  {region.count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ))}
-                    </div>
+          <div className="map-selector-controls">
+            <div className="map-dropdown-wrap" ref={dropdownRef}>
+              <button
+                type="button"
+                className={`map-dropdown-trigger ${
+                  dropdownOpen ? "is-open" : ""
+                }`}
+                aria-expanded={dropdownOpen}
+                aria-haspopup="listbox"
+                onClick={() => setDropdownOpen((o) => !o)}
+              >
+                <span className="map-dropdown-value">
+                  {activeRegion ? (
+                    <>
+                      {activeRegion.isInternational && <Globe2 size={14} />}
+                      <strong>{activeRegion.label}</strong>
+                      <small>{activeRegion.count} vihara</small>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} />
+                      <strong>Semua Wilayah Indonesia</strong>
+                      <small>{viharaList.length} vihara</small>
+                    </>
                   )}
-                </div>
+                </span>
+                <ChevronDown
+                  size={16}
+                  className={`map-dropdown-chevron ${
+                    dropdownOpen ? "is-open" : ""
+                  }`}
+                />
+              </button>
 
-                <div className="map-step-buttons" aria-label="Navigasi wilayah">
-                  {!isAllMode && (
+              {dropdownOpen && (
+                <div
+                  className="map-dropdown-menu"
+                  role="listbox"
+                  aria-label="Daftar wilayah persebaran vihara STDI"
+                >
+                  <div className="map-dropdown-group">
                     <button
                       type="button"
-                      className="map-step-btn"
-                      aria-label="Tampilkan semua wilayah"
-                      title="Kembali ke seluruh Indonesia"
+                      role="option"
+                      aria-selected={isAllMode}
+                      className={`map-dropdown-option ${
+                        isAllMode ? "is-selected" : ""
+                      }`}
                       onClick={() => selectRegion(null)}
                     >
-                      <RotateCcw size={15} />
+                      <span className="map-dropdown-opt-text">
+                        <strong>Semua Wilayah (Tampilan Penuh)</strong>
+                        <small>Lihat peta seluruh Indonesia</small>
+                      </span>
+                      <span className="map-dropdown-opt-count">
+                        {viharaList.length}
+                      </span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className="map-step-btn"
-                    aria-label="Wilayah sebelumnya"
-                    onClick={() => stepRegion(-1)}
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="map-step-btn"
-                    aria-label="Wilayah berikutnya"
-                    onClick={() => stepRegion(1)}
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                  </div>
+
+                  {groupedDropdown.map(({ group, regions }) => (
+                    <div key={group} className="map-dropdown-group">
+                      <div className="map-dropdown-group-title">{group}</div>
+                      {regions.map((region) => {
+                        const isSelected = region.id === selectedRegionId;
+                        return (
+                          <button
+                            key={region.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            className={`map-dropdown-option ${
+                              isSelected ? "is-selected" : ""
+                            }`}
+                            onClick={() => selectRegion(region.id)}
+                          >
+                            <span className="map-dropdown-opt-text">
+                              <strong>{region.label}</strong>
+                              <small>{region.subtitle}</small>
+                            </span>
+                            <span className="map-dropdown-opt-count">
+                              {region.count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
-              </div>
+              )}
+            </div>
+
+            <div className="map-step-buttons" aria-label="Navigasi wilayah">
+              {!isAllMode && (
+                <button
+                  type="button"
+                  className="map-step-btn"
+                  aria-label="Tampilkan semua wilayah"
+                  title="Kembali ke seluruh Indonesia"
+                  onClick={() => selectRegion(null)}
+                >
+                  <RotateCcw size={15} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="map-step-btn"
+                aria-label="Wilayah sebelumnya"
+                onClick={() => stepRegion(-1)}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                className="map-step-btn"
+                aria-label="Wilayah berikutnya"
+                onClick={() => stepRegion(1)}
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
           </div>
+        </div>
 
-          {/* Side Detail Pop-up Card for Active Region or Specific Vihara */}
-          <aside
-            key={activeVihara ? `v-${activeVihara.id}` : activeRegion?.id ?? "all"}
-            className="map-popup-card"
-            aria-live="polite"
-          >
-            {activeVihara ? (
-              <>
-                <div className="map-popup-top">
-                  <div>
-                    <span className="map-popup-badge">
-                      <MapPin size={12} /> {activeVihara.kota.toUpperCase()}
-                    </span>
-                    <h2>{activeVihara.namaVihara}</h2>
-                    <p>
-                      {activeVihara.kepalaVihara ??
-                        "Vihara Binaan STDI"}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="map-popup-close"
-                    aria-label="Kembali ke daftar kota"
-                    onClick={() => setSelectedViharaId(null)}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-
-                <div className="map-vihara-detail-box">
-                  <small>ALAMAT LENGKAP</small>
-                  <p>{activeVihara.alamat}</p>
-                </div>
-
-                <div className="map-popup-actions">
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${activeVihara.namaVihara} ${activeVihara.alamat}`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="button-light map-popup-cta"
-                  >
-                    Buka di Google Maps <ExternalLink size={14} />
-                  </a>
-                  <button
-                    type="button"
-                    className="map-popup-back-btn"
-                    onClick={() => setSelectedViharaId(null)}
-                  >
-                    ← Lihat semua vihara di {activeRegion?.label}
-                  </button>
-                </div>
-              </>
-            ) : activeRegion ? (
-              <>
-                <div className="map-popup-top">
-                  <div>
-                    <span className="map-popup-badge">
-                      <MapPin size={12} /> {activeRegion.count} VIHARA DI{" "}
-                      {activeRegion.label.toUpperCase()}
-                    </span>
-                    <h2>{activeRegion.label}</h2>
-                    <p>
-                      Klik nama vihara di bawah atau titik pada peta untuk
-                      melihat lokasi detailnya.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="map-popup-close"
-                    aria-label="Kembali ke seluruh Indonesia"
-                    onClick={() => selectRegion(null)}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-
-                <ul className="map-popup-list">
-                  {activeRegion.items.map((v) => (
-                    <li key={v.id} className="is-clickable">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedViharaId(v.id)}
-                      >
-                        <strong>{v.namaVihara}</strong>
-                        <span>{v.kepalaVihara ? v.kepalaVihara : v.kota}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link href="/vihara" className="button-light map-popup-cta">
-                  Buka Direktori Lengkap <ArrowRight size={15} />
-                </Link>
-              </>
-            ) : (
-              <div className="map-popup-empty map-popup-empty-row">
+        {/* Detail Panel cleanly integrated below */}
+        <aside
+          key={
+            activeVihara
+              ? `v-${activeVihara.id}`
+              : activeRegion?.id ?? "all"
+          }
+          className="map-popup-card map-detail-seamless"
+          aria-live="polite"
+        >
+          {activeVihara ? (
+            <>
+              <div className="map-popup-top">
                 <div>
                   <span className="map-popup-badge">
-                    <Sparkles size={12} /> SEMUA WILAYAH AKTIF
+                    <MapPin size={12} /> {activeVihara.kota.toUpperCase()}
                   </span>
-                  <h2>Persebaran Nasional STDI</h2>
+                  <h2>{activeVihara.namaVihara}</h2>
                   <p>
-                    Seluruh peta Indonesia sedang aktif menampilkan{" "}
-                    <strong>{viharaList.length} vihara &amp; cetiya</strong> di{" "}
-                    <strong>{regionGroups.length} wilayah</strong>. Klik salah
-                    satu titik di peta atau pilih kota pada dropdown (mis.{" "}
-                    <strong>Jakarta</strong> atau <strong>Tangerang</strong>)
-                    untuk membuka peta kota lengkap beserta titik setiap vihara.
+                    {activeVihara.kepalaVihara ?? "Vihara Binaan STDI"}
                   </p>
                 </div>
-                <Link href="/vihara" className="button-light map-popup-cta-inline">
-                  Lihat Semua {viharaList.length} Vihara <ArrowRight size={15} />
-                </Link>
+                <button
+                  type="button"
+                  className="map-popup-close"
+                  aria-label="Kembali ke daftar kota"
+                  onClick={() => setSelectedViharaId(null)}
+                >
+                  <X size={16} />
+                </button>
               </div>
-            )}
-          </aside>
-        </div>
+
+              <div className="map-vihara-detail-box">
+                <small>ALAMAT LENGKAP</small>
+                <p>{activeVihara.alamat}</p>
+              </div>
+
+              <div className="map-popup-actions map-popup-actions-row">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    `${activeVihara.namaVihara} ${activeVihara.alamat}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="button-light"
+                >
+                  Buka di Google Maps <ExternalLink size={14} />
+                </a>
+                <button
+                  type="button"
+                  className="map-popup-back-btn"
+                  onClick={() => setSelectedViharaId(null)}
+                >
+                  ← Lihat semua vihara di {activeRegion?.label}
+                </button>
+              </div>
+            </>
+          ) : activeRegion ? (
+            <>
+              <div className="map-popup-top">
+                <div>
+                  <span className="map-popup-badge">
+                    <MapPin size={12} /> {activeRegion.count} VIHARA DI{" "}
+                    {activeRegion.label.toUpperCase()}
+                  </span>
+                  <h2>{activeRegion.label}</h2>
+                  <p>
+                    Klik nama vihara di bawah atau titik pada peta untuk
+                    melihat lokasi detailnya.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="map-popup-close"
+                  aria-label="Kembali ke seluruh Indonesia"
+                  onClick={() => selectRegion(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <ul className="map-popup-list">
+                {activeRegion.items.map((v) => (
+                  <li key={v.id} className="is-clickable">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedViharaId(v.id)}
+                    >
+                      <strong>{v.namaVihara}</strong>
+                      <span>{v.kepalaVihara ? v.kepalaVihara : v.kota}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <Link href="/vihara" className="button-light map-popup-cta-inline">
+                Buka Direktori Lengkap <ArrowRight size={15} />
+              </Link>
+            </>
+          ) : (
+            <div className="map-popup-empty map-popup-empty-row">
+              <div>
+                <span className="map-popup-badge">
+                  <Sparkles size={12} /> SEMUA WILAYAH AKTIF
+                </span>
+                <h2>Persebaran Nasional STDI</h2>
+                <p>
+                  Seluruh peta Indonesia sedang aktif menampilkan{" "}
+                  <strong>{viharaList.length} vihara &amp; cetiya</strong> di{" "}
+                  <strong>{regionGroups.length} wilayah</strong>. Klik salah
+                  satu titik di peta atau pilih kota pada dropdown (mis.{" "}
+                  <strong>Jakarta</strong> atau <strong>Tangerang</strong>)
+                  untuk membuka peta kota lengkap beserta titik setiap vihara.
+                </p>
+              </div>
+              <Link href="/vihara" className="button-light map-popup-cta-inline">
+                Lihat Semua {viharaList.length} Vihara <ArrowRight size={15} />
+              </Link>
+            </div>
+          )}
+        </aside>
       </div>
     </section>
   );
