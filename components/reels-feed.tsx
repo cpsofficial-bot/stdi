@@ -69,6 +69,7 @@ export function ReelsFeed() {
                 src={`https://www.instagram.com/reel/${current.id}/embed/`}
                 title={`Instagram reel: ${current.title}`}
                 loading="eager"
+                scrolling="no"
                 allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
