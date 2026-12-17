@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { StaticImageData } from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -8,6 +8,15 @@ import { PortraitMedia } from "@/components/portrait-media";
 
 export type SanghaLevel = "Mahathera" | "Thera" | "Majjhima" | "Navaka";
 export type LevelFilter = "Semua" | SanghaLevel;
+
+const STORAGE_KEY = "stdi_sangha_directory_state";
+const VALID_LEVELS: LevelFilter[] = [
+  "Semua",
+  "Mahathera",
+  "Thera",
+  "Majjhima",
+  "Navaka",
+];
 
 export interface BhikkhuItem {
   id: number;
@@ -51,6 +60,69 @@ function getInitials(fullName: string): string {
 export function SanghaDirectory({ items }: SanghaDirectoryProps) {
   const [selectedLevel, setSelectedLevel] = useState<LevelFilter>("Semua");
   const [currentPage, setCurrentPage] = useState(1);
+  const hydratedRef = useRef(false);
+
+  // Restore page & level from URL query or sessionStorage on mount
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlLevel = params.get("level") as LevelFilter | null;
+      const urlPage = Number(params.get("page"));
+
+      let nextLevel: LevelFilter | null =
+        urlLevel && VALID_LEVELS.includes(urlLevel) ? urlLevel : null;
+      let nextPage: number | null =
+        Number.isInteger(urlPage) && urlPage >= 1 ? urlPage : null;
+
+      if (!nextLevel && !nextPage) {
+        const savedRaw = window.sessionStorage.getItem(STORAGE_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw) as {
+            level?: LevelFilter;
+            page?: number;
+          };
+          if (saved.level && VALID_LEVELS.includes(saved.level)) {
+            nextLevel = saved.level;
+          }
+          if (
+            typeof saved.page === "number" &&
+            Number.isInteger(saved.page) &&
+            saved.page >= 1
+          ) {
+            nextPage = saved.page;
+          }
+        }
+      }
+
+      if (nextLevel) setSelectedLevel(nextLevel);
+      if (nextPage) setCurrentPage(nextPage);
+    } catch {
+      // Ignore storage errors
+    } finally {
+      hydratedRef.current = true;
+    }
+  }, []);
+
+  // Persist page & level to sessionStorage and URL query so Back / "Kembali" returns to the exact page
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      window.sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ level: selectedLevel, page: currentPage })
+      );
+      const params = new URLSearchParams();
+      if (selectedLevel !== "Semua") params.set("level", selectedLevel);
+      if (currentPage > 1) params.set("page", String(currentPage));
+      const qs = params.toString();
+      const nextUrl = qs
+        ? `${window.location.pathname}?${qs}`
+        : window.location.pathname;
+      window.history.replaceState(null, "", nextUrl);
+    } catch {
+      // Ignore history/storage errors
+    }
+  }, [selectedLevel, currentPage]);
 
   // Count entries per level in pure JS
   const levelCounts = LEVEL_ORDER.reduce<Record<SanghaLevel, number>>(
