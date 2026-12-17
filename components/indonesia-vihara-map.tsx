@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Globe2,
   HeartHandshake,
   MapPin,
@@ -20,6 +21,7 @@ import {
   BatikKawungPattern,
   ThaiCornerOrnament,
 } from "@/components/cultural-ornaments";
+import { VIHARA_COORDINATES } from "@/lib/vihara-coordinates";
 
 export interface MapViharaItem {
   id: number;
@@ -40,48 +42,123 @@ interface RegionDef {
   label: string;
   subtitle: string;
   islandGroup:
+    | "Jabodetabek & Banten"
+    | "Jawa Barat, Tengah & Timur"
     | "Sumatera"
-    | "Jawa"
-    | "Bali & Nusa Tenggara"
-    | "Sulawesi & Papua"
+    | "Bali, NTB, Sulawesi & Papua"
     | "Internasional";
-  islandNames: string[];
+  center: [number, number]; // [lat, lon]
   zoom: number;
-  lat: number;
-  lon: number;
   cities: string[];
   isInternational?: boolean;
 }
 
 const ISLAND_GROUP_ORDER: RegionDef["islandGroup"][] = [
+  "Jabodetabek & Banten",
+  "Jawa Barat, Tengah & Timur",
   "Sumatera",
-  "Jawa",
-  "Bali & Nusa Tenggara",
-  "Sulawesi & Papua",
+  "Bali, NTB, Sulawesi & Papua",
   "Internasional",
 ];
 
 const REGIONS: RegionDef[] = [
   {
-    id: "sumut",
-    label: "Sumatera Utara",
-    subtitle: "Medan & Deli Serdang",
+    id: "jakarta",
+    label: "Jakarta",
+    subtitle: "DKI Jakarta",
+    islandGroup: "Jabodetabek & Banten",
+    center: [-6.155, 106.79],
+    zoom: 11.4,
+    cities: ["Jakarta"],
+  },
+  {
+    id: "tangerang",
+    label: "Tangerang",
+    subtitle: "Kota, Kab. & Tangerang Selatan",
+    islandGroup: "Jabodetabek & Banten",
+    center: [-6.21, 106.59],
+    zoom: 10.7,
+    cities: ["Tangerang", "Sewan", "Sodong"],
+  },
+  {
+    id: "bogor",
+    label: "Bogor",
+    subtitle: "Kota & Kabupaten Bogor",
+    islandGroup: "Jabodetabek & Banten",
+    center: [-6.54, 106.75],
+    zoom: 10.5,
+    cities: ["Bogor"],
+  },
+  {
+    id: "bekasi",
+    label: "Bekasi",
+    subtitle: "Kota & Kabupaten Bekasi",
+    islandGroup: "Jabodetabek & Banten",
+    center: [-6.205, 106.974],
+    zoom: 11.6,
+    cities: ["Bekasi"],
+  },
+  {
+    id: "bandung",
+    label: "Bandung & Purwakarta",
+    subtitle: "Jawa Barat",
+    islandGroup: "Jawa Barat, Tengah & Timur",
+    center: [-6.71, 107.54],
+    zoom: 10.2,
+    cities: ["Bandung", "Puwakarta", "Purwakarta"],
+  },
+  {
+    id: "temanggung",
+    label: "Temanggung",
+    subtitle: "Kabupaten Temanggung, Jawa Tengah",
+    islandGroup: "Jawa Barat, Tengah & Timur",
+    center: [-7.242, 110.235],
+    zoom: 11.5,
+    cities: ["Temanggung"],
+  },
+  {
+    id: "jepara",
+    label: "Jepara",
+    subtitle: "Kabupaten Jepara, Jawa Tengah",
+    islandGroup: "Jawa Barat, Tengah & Timur",
+    center: [-6.491, 110.868],
+    zoom: 12.6,
+    cities: ["Jepara"],
+  },
+  {
+    id: "magelang-semarang",
+    label: "Magelang & Semarang",
+    subtitle: "Borobudur & Kab. Semarang",
+    islandGroup: "Jawa Barat, Tengah & Timur",
+    center: [-7.49, 110.33],
+    zoom: 10.3,
+    cities: ["Magelang", "Semarang"],
+  },
+  {
+    id: "banyuwangi",
+    label: "Banyuwangi",
+    subtitle: "Kabupaten Banyuwangi, Jawa Timur",
+    islandGroup: "Jawa Barat, Tengah & Timur",
+    center: [-8.46, 114.2],
+    zoom: 10.8,
+    cities: ["Banyuwangi"],
+  },
+  {
+    id: "medan",
+    label: "Medan & Deli Serdang",
+    subtitle: "Sumatera Utara",
     islandGroup: "Sumatera",
-    islandNames: ["Sumatera"],
-    zoom: 2.05,
-    lat: 3.59,
-    lon: 98.67,
+    center: [3.606, 98.685],
+    zoom: 11.4,
     cities: ["Medan", "Deli Serdang"],
   },
   {
-    id: "riau",
-    label: "Riau",
-    subtitle: "Pekanbaru",
+    id: "pekanbaru",
+    label: "Pekanbaru",
+    subtitle: "Riau",
     islandGroup: "Sumatera",
-    islandNames: ["Sumatera"],
-    zoom: 2.15,
-    lat: 0.51,
-    lon: 101.45,
+    center: [0.5085, 101.4045],
+    zoom: 12.2,
     cities: ["Pekanbaru", "Riau"],
   },
   {
@@ -89,10 +166,8 @@ const REGIONS: RegionDef[] = [
     label: "Jambi",
     subtitle: "Kota Jambi",
     islandGroup: "Sumatera",
-    islandNames: ["Sumatera"],
-    zoom: 2.2,
-    lat: -1.61,
-    lon: 103.61,
+    center: [-1.6132, 103.6195],
+    zoom: 12.4,
     cities: ["Jambi"],
   },
   {
@@ -100,10 +175,8 @@ const REGIONS: RegionDef[] = [
     label: "Bangka",
     subtitle: "Pangkalpinang",
     islandGroup: "Sumatera",
-    islandNames: ["Bangka", "Sumatera"],
-    zoom: 2.55,
-    lat: -2.13,
-    lon: 106.11,
+    center: [-2.1268, 106.1132],
+    zoom: 12.2,
     cities: ["Bangka"],
   },
   {
@@ -111,109 +184,44 @@ const REGIONS: RegionDef[] = [
     label: "Belitung",
     subtitle: "Tanjungpandan",
     islandGroup: "Sumatera",
-    islandNames: ["Belitung", "Bangka"],
-    zoom: 2.55,
-    lat: -2.74,
-    lon: 107.64,
+    center: [-2.7425, 107.6512],
+    zoom: 12.2,
     cities: ["Belitung"],
-  },
-  {
-    id: "banten",
-    label: "Tangerang & Banten",
-    subtitle: "Tangerang, Sewan & Sodong",
-    islandGroup: "Jawa",
-    islandNames: ["Jawa"],
-    zoom: 2.85,
-    lat: -6.12,
-    lon: 106.15,
-    cities: ["Tangerang", "Sewan", "Sodong"],
-  },
-  {
-    id: "jabodetabek",
-    label: "Jakarta, Bogor & Bekasi",
-    subtitle: "DKI Jakarta & Sekitarnya",
-    islandGroup: "Jawa",
-    islandNames: ["Jawa"],
-    zoom: 2.85,
-    lat: -6.32,
-    lon: 107.02,
-    cities: ["Jakarta", "Bekasi", "Bogor"],
-  },
-  {
-    id: "jabar",
-    label: "Bandung & Purwakarta",
-    subtitle: "Jawa Barat",
-    islandGroup: "Jawa",
-    islandNames: ["Jawa"],
-    zoom: 2.7,
-    lat: -6.92,
-    lon: 107.82,
-    cities: ["Bandung", "Puwakarta", "Purwakarta"],
-  },
-  {
-    id: "jateng",
-    label: "Jawa Tengah",
-    subtitle: "Temanggung, Magelang, Semarang & Jepara",
-    islandGroup: "Jawa",
-    islandNames: ["Jawa"],
-    zoom: 2.45,
-    lat: -7.22,
-    lon: 110.32,
-    cities: ["Temanggung", "Magelang", "Semarang", "Jepara"],
-  },
-  {
-    id: "banyuwangi",
-    label: "Jawa Timur",
-    subtitle: "Banyuwangi",
-    islandGroup: "Jawa",
-    islandNames: ["Jawa", "Bali"],
-    zoom: 2.65,
-    lat: -8.22,
-    lon: 114.25,
-    cities: ["Banyuwangi"],
   },
   {
     id: "bali",
     label: "Bali",
     subtitle: "Badung, Bali",
-    islandGroup: "Bali & Nusa Tenggara",
-    islandNames: ["Bali"],
-    zoom: 2.9,
-    lat: -8.62,
-    lon: 115.22,
+    islandGroup: "Bali, NTB, Sulawesi & Papua",
+    center: [-8.8285, 115.1615],
+    zoom: 12.2,
     cities: ["Bali"],
   },
   {
     id: "lombok",
-    label: "Nusa Tenggara Barat",
-    subtitle: "Lombok Utara",
-    islandGroup: "Bali & Nusa Tenggara",
-    islandNames: ["Lombok", "Bali"],
-    zoom: 2.9,
-    lat: -8.52,
-    lon: 116.35,
+    label: "Lombok",
+    subtitle: "Lombok Utara, NTB",
+    islandGroup: "Bali, NTB, Sulawesi & Papua",
+    center: [-8.2345, 116.4185],
+    zoom: 11.6,
     cities: ["Lombok"],
   },
   {
-    id: "sulut",
-    label: "Sulawesi Utara",
-    subtitle: "Manado",
-    islandGroup: "Sulawesi & Papua",
-    islandNames: ["Sulawesi"],
-    zoom: 2.15,
-    lat: 1.48,
-    lon: 124.84,
+    id: "manado",
+    label: "Manado",
+    subtitle: "Sulawesi Utara",
+    islandGroup: "Bali, NTB, Sulawesi & Papua",
+    center: [1.4842, 124.8445],
+    zoom: 12.5,
     cities: ["Manado"],
   },
   {
     id: "papua",
     label: "Papua",
     subtitle: "Sentani, Jayapura",
-    islandGroup: "Sulawesi & Papua",
-    islandNames: ["Papua"],
-    zoom: 2.0,
-    lat: -2.56,
-    lon: 140.52,
+    islandGroup: "Bali, NTB, Sulawesi & Papua",
+    center: [-2.5678, 140.5065],
+    zoom: 12.2,
     cities: ["Papua"],
   },
   {
@@ -221,260 +229,67 @@ const REGIONS: RegionDef[] = [
     label: "Bodhgaya, India",
     subtitle: "Vihara Binaan Internasional",
     islandGroup: "Internasional",
-    islandNames: [],
-    zoom: 1,
-    lat: 0,
-    lon: 0,
+    center: [24.6961, 84.9965],
+    zoom: 12.5,
     cities: ["India"],
     isInternational: true,
   },
 ];
 
-// Equirectangular projection aligned to Indonesia bounding box
-const LON_MIN = 94.5;
-const LON_MAX = 141.8;
-const LAT_MAX = 6.4;
-const LAT_MIN = -11.4;
-const VIEW_W = 1000;
-const VIEW_H = 400;
-const PAD_X = 22;
-const PAD_Y = 20;
+const INDONESIA_VIEW = {
+  center: [117.5, -2.5] as [number, number], // [lon, lat]
+  zoom: 3.65,
+  pitch: 24,
+  bearing: 0,
+};
 
-function project(lat: number, lon: number): [number, number] {
-  const x =
-    PAD_X + ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * (VIEW_W - PAD_X * 2);
-  const y =
-    PAD_Y + ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * (VIEW_H - PAD_Y * 2);
-  return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+const MAPLIBRE_VERSION = "4.7.1";
+const MAPLIBRE_JS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
+const MAPLIBRE_CSS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`;
+
+declare global {
+  interface Window {
+    maplibregl?: any;
+  }
 }
 
-function toPath(coords: Array<[number, number]>): string {
-  return (
-    coords
-      .map(([lat, lon], i) => {
-        const [x, y] = project(lat, lon);
-        return `${i === 0 ? "M" : "L"}${x},${y}`;
-      })
-      .join(" ") + " Z"
-  );
-}
+let mapLibrePromise: Promise<any> | null = null;
 
-// Accurate simplified geographic polygons (lat, lon) for Indonesian archipelago
-const ISLAND_POLYGONS: Array<{ name: string; coords: Array<[number, number]> }> =
-  [
-    {
-      name: "Sumatera",
-      coords: [
-        [5.55, 95.32],
-        [5.2, 97.2],
-        [3.8, 98.7],
-        [2.7, 99.9],
-        [1.7, 101.4],
-        [0.8, 103.1],
-        [-0.8, 103.9],
-        [-2.3, 105.0],
-        [-3.4, 105.9],
-        [-5.8, 105.8],
-        [-5.9, 104.5],
-        [-4.5, 102.9],
-        [-2.8, 101.2],
-        [-1.0, 100.3],
-        [0.5, 99.1],
-        [2.1, 97.8],
-        [3.6, 96.4],
-        [4.8, 95.4],
-      ],
-    },
-    {
-      name: "Bangka",
-      coords: [
-        [-1.55, 105.75],
-        [-1.85, 106.25],
-        [-2.95, 106.65],
-        [-3.05, 106.15],
-        [-2.1, 105.35],
-      ],
-    },
-    {
-      name: "Belitung",
-      coords: [
-        [-2.55, 107.6],
-        [-2.65, 108.25],
-        [-3.25, 108.15],
-        [-3.15, 107.55],
-      ],
-    },
-    {
-      name: "Jawa",
-      coords: [
-        [-5.95, 105.85],
-        [-6.05, 106.95],
-        [-6.25, 108.3],
-        [-6.85, 109.7],
-        [-6.55, 110.85],
-        [-6.85, 112.6],
-        [-7.65, 113.9],
-        [-7.85, 114.45],
-        [-8.65, 114.35],
-        [-8.4, 112.5],
-        [-8.15, 110.5],
-        [-7.75, 108.4],
-        [-7.45, 106.4],
-        [-6.85, 105.35],
-      ],
-    },
-    {
-      name: "Madura",
-      coords: [
-        [-6.88, 112.75],
-        [-6.9, 114.05],
-        [-7.22, 113.95],
-        [-7.18, 112.72],
-      ],
-    },
-    {
-      name: "Bali",
-      coords: [
-        [-8.1, 114.5],
-        [-8.18, 115.65],
-        [-8.82, 115.25],
-        [-8.45, 114.55],
-      ],
-    },
-    {
-      name: "Lombok",
-      coords: [
-        [-8.25, 116.05],
-        [-8.3, 116.72],
-        [-8.9, 116.5],
-        [-8.85, 115.95],
-      ],
-    },
-    {
-      name: "Sumbawa",
-      coords: [
-        [-8.35, 116.85],
-        [-8.2, 118.95],
-        [-8.95, 118.95],
-        [-9.05, 116.85],
-      ],
-    },
-    {
-      name: "Flores",
-      coords: [
-        [-8.45, 119.85],
-        [-8.15, 122.95],
-        [-8.68, 122.85],
-        [-8.88, 120.1],
-      ],
-    },
-    {
-      name: "Sumba",
-      coords: [
-        [-9.35, 119.15],
-        [-9.65, 120.75],
-        [-10.25, 120.4],
-        [-9.85, 119.0],
-      ],
-    },
-    {
-      name: "Timor",
-      coords: [
-        [-9.2, 123.5],
-        [-8.4, 127.2],
-        [-8.95, 127.1],
-        [-10.3, 123.6],
-      ],
-    },
-    {
-      name: "Kalimantan",
-      coords: [
-        [1.95, 109.3],
-        [4.2, 115.5],
-        [4.15, 117.9],
-        [2.2, 118.1],
-        [0.9, 118.95],
-        [-1.3, 116.9],
-        [-3.95, 116.15],
-        [-3.75, 114.55],
-        [-3.15, 111.55],
-        [-2.95, 110.15],
-        [-0.95, 109.35],
-        [0.85, 108.95],
-      ],
-    },
-    {
-      name: "Sulawesi",
-      coords: [
-        [1.55, 125.15],
-        [1.05, 124.2],
-        [0.45, 121.0],
-        [1.25, 120.8],
-        [0.85, 120.05],
-        [-0.95, 119.75],
-        [-2.85, 118.85],
-        [-5.55, 119.4],
-        [-5.45, 120.45],
-        [-3.4, 120.4],
-        [-4.75, 122.55],
-        [-4.1, 122.95],
-        [-1.95, 121.6],
-        [-0.75, 123.35],
-        [-1.15, 122.45],
-        [-0.35, 121.6],
-        [0.45, 123.1],
-        [0.85, 124.7],
-      ],
-    },
-    {
-      name: "Halmahera",
-      coords: [
-        [2.2, 128.0],
-        [1.4, 128.75],
-        [0.45, 128.05],
-        [-0.75, 128.45],
-        [-0.85, 127.8],
-        [0.85, 127.45],
-      ],
-    },
-    {
-      name: "Seram",
-      coords: [
-        [-2.85, 128.05],
-        [-3.05, 130.75],
-        [-3.85, 130.6],
-        [-3.45, 128.0],
-      ],
-    },
-    {
-      name: "Buru",
-      coords: [
-        [-3.1, 126.15],
-        [-3.25, 127.2],
-        [-3.8, 126.95],
-        [-3.6, 126.05],
-      ],
-    },
-    {
-      name: "Papua",
-      coords: [
-        [-0.85, 131.2],
-        [-0.4, 132.8],
-        [-1.55, 134.15],
-        [-2.85, 134.55],
-        [-2.2, 136.4],
-        [-1.95, 138.9],
-        [-2.6, 141.0],
-        [-9.1, 141.0],
-        [-8.3, 138.8],
-        [-6.3, 138.2],
-        [-4.7, 136.2],
-        [-3.7, 133.7],
-        [-2.5, 132.4],
-        [-1.65, 131.0],
-      ],
-    },
-  ];
+function loadMapLibre(): Promise<any> {
+  if (typeof window === "undefined") return Promise.reject(new Error("SSR"));
+  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  if (mapLibrePromise) return mapLibrePromise;
+
+  mapLibrePromise = new Promise((resolve, reject) => {
+    if (!document.querySelector(`link[href="${MAPLIBRE_CSS}"]`)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = MAPLIBRE_CSS;
+      document.head.appendChild(link);
+    }
+
+    const existing = document.querySelector(
+      `script[src="${MAPLIBRE_JS}"]`
+    ) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => resolve(window.maplibregl));
+      existing.addEventListener("error", reject);
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = MAPLIBRE_JS;
+    script.async = true;
+    script.onload = () => {
+      if (window.maplibregl) resolve(window.maplibregl);
+      else reject(new Error("MapLibre failed to initialize"));
+    };
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+
+  return mapLibrePromise;
+}
 
 export function IndonesiaViharaMap({
   viharaList,
@@ -483,36 +298,70 @@ export function IndonesiaViharaMap({
 }: IndonesiaViharaMapProps) {
   const regionGroups = useMemo(() => {
     return REGIONS.map((region) => {
-      const items = viharaList.filter((v) =>
-        region.cities.some(
-          (city) => city.toLowerCase() === v.kota.trim().toLowerCase()
+      const items = viharaList
+        .filter((v) =>
+          region.cities.some(
+            (city) => city.toLowerCase() === v.kota.trim().toLowerCase()
+          )
         )
-      );
-      const [x, y] = region.isInternational
-        ? [0, 0]
-        : project(region.lat, region.lon);
-      return { ...region, items, count: items.length, x, y };
+        .map((v) => ({
+          ...v,
+          coords: VIHARA_COORDINATES[v.id] ?? region.center,
+        }));
+      return { ...region, items, count: items.length };
     }).filter((r) => r.count > 0);
   }, [viharaList]);
 
-  const domesticRegions = useMemo(
-    () => regionGroups.filter((r) => !r.isInternational),
-    [regionGroups]
-  );
-
-  const internationalRegions = useMemo(
-    () => regionGroups.filter((r) => r.isInternational),
-    [regionGroups]
-  );
-
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
+  const [selectedViharaId, setSelectedViharaId] = useState<number | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({
-    rx: 20,
-    ry: -2,
-  });
+  const [mapReady, setMapReady] = useState(false);
 
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceRef = useRef<any>(null);
+  const markersRef = useRef<any[]>([]);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const activeRegion = useMemo(
+    () => regionGroups.find((r) => r.id === selectedRegionId) ?? null,
+    [regionGroups, selectedRegionId]
+  );
+
+  const activeVihara = useMemo(() => {
+    if (!activeRegion || selectedViharaId === null) return null;
+    return activeRegion.items.find((v) => v.id === selectedViharaId) ?? null;
+  }, [activeRegion, selectedViharaId]);
+
+  const groupedDropdown = useMemo(
+    () =>
+      ISLAND_GROUP_ORDER.map((group) => ({
+        group,
+        regions: regionGroups.filter((r) => r.islandGroup === group),
+      })).filter((g) => g.regions.length > 0),
+    [regionGroups]
+  );
+
+  const activeIndex = useMemo(
+    () => regionGroups.findIndex((r) => r.id === selectedRegionId),
+    [regionGroups, selectedRegionId]
+  );
+
+  const isAllMode = !activeRegion;
+
+  const selectRegion = (regionId: string | null) => {
+    setSelectedRegionId(regionId);
+    setSelectedViharaId(null);
+    setDropdownOpen(false);
+  };
+
+  const stepRegion = (delta: number) => {
+    if (regionGroups.length === 0) return;
+    const base = activeIndex === -1 ? (delta > 0 ? -1 : 0) : activeIndex;
+    const next = (base + delta + regionGroups.length) % regionGroups.length;
+    selectRegion(regionGroups[next].id);
+  };
+
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleOutside = (event: globalThis.MouseEvent) => {
       if (
@@ -526,80 +375,190 @@ export function IndonesiaViharaMap({
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  const groupedDropdown = useMemo(
-    () =>
-      ISLAND_GROUP_ORDER.map((group) => ({
-        group,
-        regions: regionGroups.filter((r) => r.islandGroup === group),
-      })).filter((g) => g.regions.length > 0),
-    [regionGroups]
-  );
+  // Initialize MapLibre GL Semi-3D Map
+  useEffect(() => {
+    let cancelled = false;
 
-  const activeIndex = useMemo(
-    () => regionGroups.findIndex((r) => r.id === selectedId),
-    [regionGroups, selectedId]
-  );
+    loadMapLibre()
+      .then((maplibregl) => {
+        if (cancelled || !mapContainerRef.current || mapInstanceRef.current)
+          return;
 
-  const stepRegion = (delta: number) => {
-    if (regionGroups.length === 0) return;
-    const base = activeIndex === -1 ? 0 : activeIndex;
-    const next = (base + delta + regionGroups.length) % regionGroups.length;
-    setSelectedId(regionGroups[next].id);
-  };
+        const map = new maplibregl.Map({
+          container: mapContainerRef.current,
+          style: {
+            version: 8,
+            sources: {
+              "carto-voyager": {
+                type: "raster",
+                tiles: [
+                  "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+                  "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+                  "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+                ],
+                tileSize: 256,
+                attribution: "© OpenStreetMap · © CARTO",
+              },
+            },
+            layers: [
+              {
+                id: "carto-voyager-layer",
+                type: "raster",
+                source: "carto-voyager",
+                minzoom: 0,
+                maxzoom: 19,
+              },
+            ],
+          },
+          center: INDONESIA_VIEW.center,
+          zoom: INDONESIA_VIEW.zoom,
+          pitch: INDONESIA_VIEW.pitch,
+          bearing: INDONESIA_VIEW.bearing,
+          maxPitch: 60,
+          attributionControl: false,
+        });
 
-  const handleMapMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: 20 - ny * 6,
-      ry: -2 + nx * 7,
-    });
-  };
+        map.addControl(
+          new maplibregl.NavigationControl({ visualizePitch: true }),
+          "top-right"
+        );
+        map.addControl(
+          new maplibregl.AttributionControl({ compact: true }),
+          "bottom-right"
+        );
 
-  const handleMapMouseLeave = () => {
-    setTilt({ rx: 20, ry: -2 });
-  };
+        map.on("load", () => {
+          if (!cancelled) {
+            mapInstanceRef.current = map;
+            setMapReady(true);
+          }
+        });
+      })
+      .catch(() => {
+        // Fallback silently if offline
+      });
 
-  const activeRegion = useMemo(
-    () => regionGroups.find((r) => r.id === selectedId) ?? null,
-    [regionGroups, selectedId]
-  );
-
-  // Smooth camera zoom & pan to active region (full Indonesia when null)
-  const cameraTransform = useMemo(() => {
-    if (!activeRegion || activeRegion.isInternational) {
-      return { zoom: 1, tx: 0, ty: 0 };
-    }
-    const z = activeRegion.zoom;
-    const rawTx = VIEW_W / 2 - activeRegion.x * z;
-    const rawTy = VIEW_H / 2 - activeRegion.y * z;
-    // Clamp gently so the map stays nicely framed inside the viewport
-    const minTx = VIEW_W - VIEW_W * z - 40;
-    const maxTx = 40;
-    const minTy = VIEW_H - VIEW_H * z - 30;
-    const maxTy = 30;
-    return {
-      zoom: z,
-      tx: Math.max(minTx, Math.min(maxTx, rawTx)),
-      ty: Math.max(minTy, Math.min(maxTy, rawTy)),
+    return () => {
+      cancelled = true;
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
     };
-  }, [activeRegion]);
+  }, []);
 
-  const pinScale = 1 / Math.sqrt(cameraTransform.zoom);
-  const isAllMode = !activeRegion;
+  // Fly camera smoothly when region or specific vihara changes
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady) return;
 
-  const islandPaths = useMemo(
-    () =>
-      ISLAND_POLYGONS.map((island) => ({
-        name: island.name,
-        d: toPath(island.coords),
-      })),
-    []
-  );
+    if (activeVihara) {
+      const [lat, lon] = activeVihara.coords;
+      map.flyTo({
+        center: [lon, lat],
+        zoom: 14.5,
+        pitch: 48,
+        bearing: -6,
+        duration: 1300,
+        essential: true,
+      });
+      return;
+    }
+
+    if (!activeRegion) {
+      map.flyTo({
+        center: INDONESIA_VIEW.center,
+        zoom: INDONESIA_VIEW.zoom,
+        pitch: INDONESIA_VIEW.pitch,
+        bearing: 0,
+        duration: 1500,
+        essential: true,
+      });
+      return;
+    }
+
+    const [lat, lon] = activeRegion.center;
+    map.flyTo({
+      center: [lon, lat],
+      zoom: activeRegion.zoom,
+      pitch: 40,
+      bearing: -4,
+      duration: 1500,
+      essential: true,
+    });
+  }, [activeRegion, activeVihara, mapReady]);
+
+  // Render markers: Regional clusters in All Mode, Individual Vihara pins in City Mode
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const maplibregl = window.maplibregl;
+    if (!map || !maplibregl || !mapReady) return;
+
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+
+    if (!activeRegion) {
+      // ALL INDONESIA MODE: render glowing regional cluster markers
+      regionGroups
+        .filter((r) => !r.isInternational)
+        .forEach((region) => {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "ml-cluster-pin";
+          el.setAttribute(
+            "aria-label",
+            `${region.label}: ${region.count} vihara`
+          );
+          el.innerHTML = `
+            <span class="ml-pin-ripple"></span>
+            <span class="ml-pin-orb">${region.count}</span>
+            <span class="ml-pin-tag">${region.label}</span>
+          `;
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectRegion(region.id);
+          });
+
+          const [lat, lon] = region.center;
+          const marker = new maplibregl.Marker({ element: el, anchor: "center" })
+            .setLngLat([lon, lat])
+            .addTo(map);
+          markersRef.current.push(marker);
+        });
+    } else {
+      // FOCUSED CITY MODE: render EVERY individual vihara at its real address
+      activeRegion.items.forEach((vihara) => {
+        const isSelected = vihara.id === selectedViharaId;
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = `ml-vihara-pin ${isSelected ? "is-selected" : ""}`;
+        el.setAttribute("aria-label", vihara.namaVihara);
+        el.innerHTML = `
+          <span class="ml-pin-ripple"></span>
+          <span class="ml-vihara-dot"></span>
+          <span class="ml-vihara-label">${vihara.namaVihara}</span>
+        `;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setSelectedViharaId(vihara.id);
+        });
+
+        const [lat, lon] = vihara.coords;
+        const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
+          .setLngLat([lon, lat])
+          .addTo(map);
+        markersRef.current.push(marker);
+      });
+    }
+  }, [activeRegion, regionGroups, selectedViharaId, mapReady]);
 
   return (
-    <section className="map-hero-section wrap" aria-label="Peta persebaran vihara STDI">
+    <section
+      className="map-hero-section wrap"
+      aria-label="Peta persebaran vihara STDI"
+    >
       <div className="map-stage">
         <BatikKawungPattern
           id="batik-map-stage"
@@ -613,19 +572,23 @@ export function IndonesiaViharaMap({
         <div className="map-stage-header">
           <div>
             <span className="map-eyebrow">
-              <Sparkles size={13} /> PETA PERSEBARAN STDI · NUSANTARA
+              <Sparkles size={13} /> PETA PERSEBARAN STDI · INTERAKTIF 3D
             </span>
             <h1>
               Jejaring Dhamma <em>dari Sumatera hingga Papua.</em>
             </h1>
             <p>
-              Klik titik lokasi pada peta Indonesia untuk melihat persebaran
-              vihara &amp; cetiya binaan Saṅgha Theravāda Dhammayut Indonesia.
+              Pilih wilayah pada peta atau menu di bawah untuk zoom langsung ke
+              peta kota lengkap beserta titik lokasi setiap vihara STDI.
             </p>
           </div>
 
           {/* Floating Summary Counters (Vihara, Sangha, Umat) */}
-          <div className="map-summary-cards" role="region" aria-label="Ringkasan statistik STDI">
+          <div
+            className="map-summary-cards"
+            role="region"
+            aria-label="Ringkasan statistik STDI"
+          >
             <Link href="/vihara" className="map-stat-card">
               <span className="map-stat-icon">
                 <Building2 size={18} />
@@ -658,371 +621,27 @@ export function IndonesiaViharaMap({
           </div>
         </div>
 
-        {/* Interactive Semi-3D Map Canvas + Floating Detail Pop-up */}
+        {/* Interactive Real Semi-3D Map Canvas + Floating Detail Pop-up */}
         <div className="map-canvas-grid">
-          <div
-            className="map-svg-wrap"
-            onMouseMove={handleMapMouseMove}
-            onMouseLeave={handleMapMouseLeave}
-          >
-            <div className="map-3d-viewport">
-              <div
-                className="map-3d-plane"
-                style={{
-                  transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-                }}
-              >
-                <svg
-                  viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-                  className="indonesia-svg"
-                  role="img"
-                  aria-label="Peta semi-3D Indonesia menampilkan titik persebaran vihara STDI"
-                >
-                  <defs>
-                    <radialGradient id="mapGlow" cx="50%" cy="48%" r="58%">
-                      <stop offset="0%" stopColor="#F5B316" stopOpacity="0.2" />
-                      <stop offset="65%" stopColor="#A64B12" stopOpacity="0.06" />
-                      <stop offset="100%" stopColor="#3C1A06" stopOpacity="0" />
-                    </radialGradient>
+          <div className="map-svg-wrap">
+            <div className="maplibre-frame">
+              <div ref={mapContainerRef} className="maplibre-canvas" />
+              {!mapReady && (
+                <div className="maplibre-loading">
+                  <span>Memuat peta interaktif Indonesia...</span>
+                </div>
+              )}
 
-                    <linearGradient
-                      id="islandTopGrad"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#C97324" />
-                      <stop offset="48%" stopColor="#9A4A14" />
-                      <stop offset="100%" stopColor="#6D2F09" />
-                    </linearGradient>
-
-                    <linearGradient
-                      id="islandEdgeGrad"
-                      x1="0%"
-                      y1="0%"
-                      x2="0%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#4A1E05" />
-                      <stop offset="100%" stopColor="#260E02" />
-                    </linearGradient>
-
-                    <radialGradient id="pinOrbDefault" cx="35%" cy="28%" r="70%">
-                      <stop offset="0%" stopColor="#FFE79E" />
-                      <stop offset="45%" stopColor="#F5931E" />
-                      <stop offset="100%" stopColor="#C44D08" />
-                    </radialGradient>
-
-                    <radialGradient id="pinOrbActive" cx="35%" cy="28%" r="70%">
-                      <stop offset="0%" stopColor="#FFFDF2" />
-                      <stop offset="45%" stopColor="#FCD34D" />
-                      <stop offset="100%" stopColor="#E67712" />
-                    </radialGradient>
-
-                    <filter
-                      id="islandSoftShadow"
-                      x="-12%"
-                      y="-12%"
-                      width="124%"
-                      height="135%"
-                    >
-                      <feGaussianBlur in="SourceAlpha" stdDeviation="6.5" />
-                      <feOffset dx="0" dy="14" result="offsetblur" />
-                      <feComponentTransfer>
-                        <feFuncA type="linear" slope="0.48" />
-                      </feComponentTransfer>
-                      <feMerge>
-                        <feMergeNode />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-
-                    <filter
-                      id="pinSoftGlow"
-                      x="-50%"
-                      y="-50%"
-                      width="200%"
-                      height="200%"
-                    >
-                      <feGaussianBlur stdDeviation="3.5" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-
-                  <rect width={VIEW_W} height={VIEW_H} fill="url(#mapGlow)" />
-
-                  {/* Animated Camera Group: Smooth Zoom & Pan */}
-                  <g
-                    className="map-camera"
-                    style={{
-                      transform: `translate(${cameraTransform.tx.toFixed(1)}px, ${cameraTransform.ty.toFixed(1)}px) scale(${cameraTransform.zoom})`,
-                    }}
-                  >
-                    {/* Subtle topographic ocean grid */}
-                    <line
-                      x1={PAD_X}
-                      y1={project(0, LON_MIN)[1]}
-                      x2={VIEW_W - PAD_X}
-                      y2={project(0, LON_MAX)[1]}
-                      stroke="rgba(252, 211, 77, 0.16)"
-                      strokeDasharray="6 8"
-                      strokeWidth="1"
-                    />
-
-                    {/* Layer 1: Soft ambient ocean shadow */}
-                    <g
-                      transform="translate(0, 12)"
-                      opacity="0.45"
-                      filter="url(#islandSoftShadow)"
-                    >
-                      {islandPaths.map((island) => {
-                        const isHighlighted =
-                          isAllMode ||
-                          Boolean(
-                            activeRegion?.islandNames.includes(island.name)
-                          );
-                        return (
-                          <path
-                            key={`shadow-${island.name}`}
-                            d={island.d}
-                            fill="#1D0A01"
-                            className="map-island-layer"
-                            style={{ opacity: isHighlighted ? 1 : 0.22 }}
-                          />
-                        );
-                      })}
-                    </g>
-
-                    {/* Layer 2: 3D Extruded Island Thickness (bottom & mid bevels) */}
-                    <g transform="translate(0, 8)">
-                      {islandPaths.map((island) => {
-                        const isHighlighted =
-                          isAllMode ||
-                          Boolean(
-                            activeRegion?.islandNames.includes(island.name)
-                          );
-                        return (
-                          <path
-                            key={`extrude-deep-${island.name}`}
-                            d={island.d}
-                            fill="#2A1002"
-                            stroke="#2A1002"
-                            strokeWidth="1.5"
-                            strokeLinejoin="round"
-                            className="map-island-layer"
-                            style={{ opacity: isHighlighted ? 1 : 0.28 }}
-                          />
-                        );
-                      })}
-                    </g>
-                    <g transform="translate(0, 4.5)">
-                      {islandPaths.map((island) => {
-                        const isHighlighted =
-                          isAllMode ||
-                          Boolean(
-                            activeRegion?.islandNames.includes(island.name)
-                          );
-                        return (
-                          <path
-                            key={`extrude-mid-${island.name}`}
-                            d={island.d}
-                            fill="url(#islandEdgeGrad)"
-                            stroke="#572608"
-                            strokeOpacity="0.6"
-                            strokeWidth="1"
-                            strokeLinejoin="round"
-                            className="map-island-layer"
-                            style={{ opacity: isHighlighted ? 1 : 0.28 }}
-                          />
-                        );
-                      })}
-                    </g>
-
-                    {/* Layer 3: Raised Illuminated Top Surface */}
-                    <g className="map-islands">
-                      {islandPaths.map((island) => {
-                        const isHighlighted =
-                          isAllMode ||
-                          Boolean(
-                            activeRegion?.islandNames.includes(island.name)
-                          );
-                        const isFocusedIsland =
-                          !isAllMode &&
-                          Boolean(
-                            activeRegion?.islandNames.includes(island.name)
-                          );
-                        return (
-                          <path
-                            key={`top-${island.name}`}
-                            d={island.d}
-                            fill="url(#islandTopGrad)"
-                            stroke={isFocusedIsland ? "#FFF3C4" : "#FDE08D"}
-                            strokeOpacity={isFocusedIsland ? 0.92 : 0.58}
-                            strokeWidth={isFocusedIsland ? 1.6 : 1.2}
-                            strokeLinejoin="round"
-                            className="map-island-layer"
-                            style={{ opacity: isHighlighted ? 1 : 0.26 }}
-                          />
-                        );
-                      })}
-                    </g>
-
-                    {/* Focused Area Spotlight Ring on Island Surface */}
-                    {activeRegion && !activeRegion.isInternational && (
-                      <g
-                        transform={`translate(${activeRegion.x}, ${activeRegion.y})`}
-                        className="map-spotlight"
-                        style={{ pointerEvents: "none" }}
-                      >
-                        <ellipse
-                          cx="0"
-                          cy="2"
-                          rx={42 * pinScale}
-                          ry={24 * pinScale}
-                          fill="rgba(252, 211, 77, 0.22)"
-                          stroke="#FDE08D"
-                          strokeWidth={1.4 * pinScale}
-                          strokeDasharray={`${4 * pinScale} ${4 * pinScale}`}
-                        />
-                      </g>
-                    )}
-
-                    {/* Layer 4: Semi-3D Floating Vihara Pins */}
-                    <g className="map-pins">
-                      {domesticRegions.map((region, idx) => {
-                        const isActive = region.id === selectedId;
-                        const isDimmed = !isAllMode && !isActive;
-                        const radius =
-                          region.count >= 10
-                            ? 15
-                            : region.count >= 3
-                            ? 12.5
-                            : 10.5;
-                        const floatDelay = `${(idx % 6) * 0.45}s`;
-
-                        return (
-                          <g
-                            key={region.id}
-                            transform={`translate(${region.x}, ${region.y}) scale(${pinScale.toFixed(3)})`}
-                            className={`map-pin ${isActive ? "is-active" : ""} ${
-                              isDimmed ? "is-dimmed" : ""
-                            }`}
-                            onClick={() =>
-                              setSelectedId(isActive ? null : region.id)
-                            }
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`${region.label}: ${region.count} vihara`}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setSelectedId(isActive ? null : region.id);
-                              }
-                            }}
-                          >
-                            {/* Soft ripple ring on island surface */}
-                            {!isDimmed && (
-                              <ellipse
-                                cx="0"
-                                cy="3"
-                                rx={radius + 6}
-                                ry={(radius + 6) * 0.55}
-                                className="map-pin-pulse"
-                                style={{ animationDelay: floatDelay }}
-                                fill={isActive ? "#FCD34D" : "#F59E0B"}
-                              />
-                            )}
-                            {/* Soft ground shadow beneath floating pin */}
-                            <ellipse
-                              cx="0"
-                              cy="4"
-                              rx={radius * 0.72}
-                              ry={radius * 0.36}
-                              fill="rgba(26, 10, 2, 0.52)"
-                            />
-
-                            {/* Floating 3D Pin Head + Stem */}
-                            <g
-                              className="map-pin-float"
-                              style={{ animationDelay: floatDelay }}
-                            >
-                              <line
-                                x1="0"
-                                y1="3"
-                                x2="0"
-                                y2={isActive ? -16 : -10}
-                                stroke={isActive ? "#FFF7D6" : "#FCD34D"}
-                                strokeWidth={isActive ? 2.2 : 1.6}
-                                strokeLinecap="round"
-                              />
-                              <g
-                                transform={`translate(0, ${
-                                  isActive ? -18 : -11
-                                })`}
-                                filter={
-                                  isActive ? "url(#pinSoftGlow)" : undefined
-                                }
-                              >
-                                <circle
-                                  r={radius}
-                                  fill={
-                                    isActive
-                                      ? "url(#pinOrbActive)"
-                                      : "url(#pinOrbDefault)"
-                                  }
-                                  stroke="#FFFBF0"
-                                  strokeWidth={isActive ? 2.4 : 1.6}
-                                />
-                                <text
-                                  y="0.5"
-                                  textAnchor="middle"
-                                  dominantBaseline="central"
-                                  fill={isActive ? "#3A1905" : "#FFFDF8"}
-                                  fontSize={
-                                    region.count >= 10 ? "10.5" : "9.5"
-                                  }
-                                  fontWeight="800"
-                                >
-                                  {region.count}
-                                </text>
-                              </g>
-                            </g>
-
-                            {/* Floating City Label when focused */}
-                            {isActive && (
-                              <g transform={`translate(0, ${-radius - 32})`}>
-                                <rect
-                                  x="-68"
-                                  y="-12"
-                                  width="136"
-                                  height="22"
-                                  rx="11"
-                                  fill="rgba(43, 18, 4, 0.9)"
-                                  stroke="#FCD34D"
-                                  strokeWidth="1"
-                                />
-                                <text
-                                  y="0"
-                                  textAnchor="middle"
-                                  dominantBaseline="central"
-                                  fill="#FFF9EE"
-                                  fontSize="9.5"
-                                  fontWeight="700"
-                                >
-                                  {region.label}
-                                </text>
-                              </g>
-                            )}
-                          </g>
-                        );
-                      })}
-                    </g>
-                  </g>
-                </svg>
+              {/* Floating Region Indicator Badge inside Map */}
+              <div className="map-floating-status">
+                <span className="map-status-dot" />
+                <span>
+                  {activeVihara
+                    ? activeVihara.namaVihara
+                    : activeRegion
+                    ? `Peta Kota ${activeRegion.label} · ${activeRegion.count} Vihara`
+                    : `Seluruh Indonesia · ${viharaList.length} Vihara`}
+                </span>
               </div>
             </div>
 
@@ -1081,14 +700,11 @@ export function IndonesiaViharaMap({
                           className={`map-dropdown-option ${
                             isAllMode ? "is-selected" : ""
                           }`}
-                          onClick={() => {
-                            setSelectedId(null);
-                            setDropdownOpen(false);
-                          }}
+                          onClick={() => selectRegion(null)}
                         >
                           <span className="map-dropdown-opt-text">
                             <strong>Semua Wilayah (Tampilan Penuh)</strong>
-                            <small>Nyalakan seluruh peta Indonesia</small>
+                            <small>Lihat peta seluruh Indonesia</small>
                           </span>
                           <span className="map-dropdown-opt-count">
                             {viharaList.length}
@@ -1102,7 +718,7 @@ export function IndonesiaViharaMap({
                             {group}
                           </div>
                           {regions.map((region) => {
-                            const isSelected = region.id === selectedId;
+                            const isSelected = region.id === selectedRegionId;
                             return (
                               <button
                                 key={region.id}
@@ -1112,10 +728,7 @@ export function IndonesiaViharaMap({
                                 className={`map-dropdown-option ${
                                   isSelected ? "is-selected" : ""
                                 }`}
-                                onClick={() => {
-                                  setSelectedId(region.id);
-                                  setDropdownOpen(false);
-                                }}
+                                onClick={() => selectRegion(region.id)}
                               >
                                 <span className="map-dropdown-opt-text">
                                   <strong>{region.label}</strong>
@@ -1139,8 +752,8 @@ export function IndonesiaViharaMap({
                       type="button"
                       className="map-step-btn"
                       aria-label="Tampilkan semua wilayah"
-                      title="Semua wilayah"
-                      onClick={() => setSelectedId(null)}
+                      title="Kembali ke seluruh Indonesia"
+                      onClick={() => selectRegion(null)}
                     >
                       <RotateCcw size={15} />
                     </button>
@@ -1166,51 +779,100 @@ export function IndonesiaViharaMap({
             </div>
           </div>
 
-          {/* Floating / Side Pop-up Card for Active Region */}
+          {/* Side Detail Pop-up Card for Active Region or Specific Vihara */}
           <aside
-            key={activeRegion?.id ?? "empty"}
+            key={activeVihara ? `v-${activeVihara.id}` : activeRegion?.id ?? "all"}
             className="map-popup-card"
             aria-live="polite"
           >
-            {activeRegion ? (
+            {activeVihara ? (
               <>
                 <div className="map-popup-top">
                   <div>
                     <span className="map-popup-badge">
-                      <MapPin size={12} /> {activeRegion.count} VIHARA TERDAFTAR
+                      <MapPin size={12} /> {activeVihara.kota.toUpperCase()}
                     </span>
-                    <h2>{activeRegion.label}</h2>
-                    <p>{activeRegion.subtitle}</p>
+                    <h2>{activeVihara.namaVihara}</h2>
+                    <p>
+                      {activeVihara.kepalaVihara ??
+                        "Vihara Binaan STDI"}
+                    </p>
                   </div>
                   <button
                     type="button"
                     className="map-popup-close"
-                    aria-label="Tutup detail wilayah"
-                    onClick={() => setSelectedId(null)}
+                    aria-label="Kembali ke daftar kota"
+                    onClick={() => setSelectedViharaId(null)}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <div className="map-vihara-detail-box">
+                  <small>ALAMAT LENGKAP</small>
+                  <p>{activeVihara.alamat}</p>
+                </div>
+
+                <div className="map-popup-actions">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      `${activeVihara.namaVihara} ${activeVihara.alamat}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="button-light map-popup-cta"
+                  >
+                    Buka di Google Maps <ExternalLink size={14} />
+                  </a>
+                  <button
+                    type="button"
+                    className="map-popup-back-btn"
+                    onClick={() => setSelectedViharaId(null)}
+                  >
+                    ← Lihat semua vihara di {activeRegion?.label}
+                  </button>
+                </div>
+              </>
+            ) : activeRegion ? (
+              <>
+                <div className="map-popup-top">
+                  <div>
+                    <span className="map-popup-badge">
+                      <MapPin size={12} /> {activeRegion.count} VIHARA DI{" "}
+                      {activeRegion.label.toUpperCase()}
+                    </span>
+                    <h2>{activeRegion.label}</h2>
+                    <p>
+                      Klik nama vihara di bawah atau titik pada peta untuk
+                      melihat lokasi detailnya.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="map-popup-close"
+                    aria-label="Kembali ke seluruh Indonesia"
+                    onClick={() => selectRegion(null)}
                   >
                     <X size={16} />
                   </button>
                 </div>
 
                 <ul className="map-popup-list">
-                  {activeRegion.items.slice(0, 6).map((v) => (
-                    <li key={v.id}>
-                      <strong>{v.namaVihara}</strong>
-                      <span>
-                        {v.kepalaVihara ? v.kepalaVihara : v.kota}
-                      </span>
+                  {activeRegion.items.map((v) => (
+                    <li key={v.id} className="is-clickable">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedViharaId(v.id)}
+                      >
+                        <strong>{v.namaVihara}</strong>
+                        <span>{v.kepalaVihara ? v.kepalaVihara : v.kota}</span>
+                      </button>
                     </li>
                   ))}
-                  {activeRegion.items.length > 6 && (
-                    <li className="map-popup-more">
-                      +{activeRegion.items.length - 6} vihara lainnya di wilayah
-                      ini
-                    </li>
-                  )}
                 </ul>
 
                 <Link href="/vihara" className="button-light map-popup-cta">
-                  Buka Direktori Vihara <ArrowRight size={15} />
+                  Buka Direktori Lengkap <ArrowRight size={15} />
                 </Link>
               </>
             ) : (
@@ -1220,11 +882,12 @@ export function IndonesiaViharaMap({
                 </span>
                 <h2>Persebaran Nasional STDI</h2>
                 <p>
-                  Seluruh peta Indonesia sedang menyala menampilkan{" "}
+                  Seluruh peta Indonesia sedang aktif menampilkan{" "}
                   <strong>{viharaList.length} vihara &amp; cetiya</strong> di{" "}
-                  <strong>{regionGroups.length} wilayah</strong>. Pilih salah
-                  satu titik di peta atau wilayah pada dropdown untuk{" "}
-                  <em>zoom-in</em> dan melihat detail lokasinya.
+                  <strong>{regionGroups.length} wilayah</strong>. Klik salah
+                  satu titik di peta atau pilih kota pada dropdown (mis.{" "}
+                  <strong>Jakarta</strong> atau <strong>Tangerang</strong>)
+                  untuk membuka peta kota lengkap beserta titik setiap vihara.
                 </p>
                 <Link href="/vihara" className="button-light map-popup-cta">
                   Lihat Semua {viharaList.length} Vihara <ArrowRight size={15} />

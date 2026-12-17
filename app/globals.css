@@ -2428,38 +2428,227 @@ a.map-stat-card:hover {
   border-radius: 24px;
   padding: 18px 18px 16px;
 }
-.map-3d-viewport {
-  perspective: 1150px;
-  padding: 6px 4px 12px;
-  overflow: hidden;
-  border-radius: 18px;
-}
-.map-3d-plane {
-  transform-style: preserve-3d;
-  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.indonesia-svg {
+.maplibre-frame {
+  position: relative;
   width: 100%;
-  height: auto;
-  display: block;
+  height: 410px;
+  border-radius: 18px;
   overflow: hidden;
+  background: #2b1305;
+  border: 1px solid rgba(252, 211, 77, 0.24);
+  box-shadow: inset 0 0 28px rgba(24, 9, 2, 0.35);
+}
+.maplibre-canvas {
+  width: 100%;
+  height: 100%;
+}
+.maplibre-canvas .maplibregl-canvas {
+  filter: sepia(0.24) saturate(0.95) brightness(0.97) contrast(1.03);
+}
+.maplibre-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(52, 21, 4, 0.82);
+  color: #fde3a7;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 5;
+}
+.map-floating-status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: rgba(58, 25, 5, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(252, 211, 77, 0.35);
+  color: #fff8ea;
+  font-size: 11.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.map-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f8bc26;
+  box-shadow: 0 0 10px #f8bc26;
+}
+
+/* Custom MapLibre Cluster & Individual Vihara Pins */
+.ml-cluster-pin,
+.ml-vihara-pin {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ml-pin-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.42);
+  animation: mapPinPulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.ml-pin-orb {
+  position: relative;
+  z-index: 2;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, #ffe79e 0%, #ef7f1a 55%, #b44306 100%);
+  border: 2px solid #fffdf8;
+  color: #fffdf8;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(43, 18, 4, 0.45);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ml-cluster-pin:hover .ml-pin-orb {
+  transform: scale(1.16) translateY(-2px);
+}
+.ml-pin-tag {
+  position: relative;
+  z-index: 2;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(45, 19, 4, 0.86);
+  color: #fff7e6;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid rgba(252, 211, 77, 0.3);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.ml-vihara-pin {
+  padding-bottom: 4px;
+}
+.ml-vihara-dot {
+  position: relative;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: linear-gradient(135deg, #f8bc26 0%, #e0650e 100%);
+  border: 2.5px solid #fffdf8;
+  box-shadow: 0 6px 14px rgba(45, 19, 4, 0.48);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ml-vihara-pin:hover .ml-vihara-dot,
+.ml-vihara-pin.is-selected .ml-vihara-dot {
+  transform: rotate(-45deg) scale(1.22);
+  background: linear-gradient(135deg, #fff3b8 0%, #f59e0b 100%);
+}
+.ml-vihara-label {
+  position: relative;
+  z-index: 3;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(45, 19, 4, 0.9);
+  color: #fff8eb;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid rgba(252, 211, 77, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.ml-vihara-pin.is-selected .ml-vihara-label {
+  background: #f8bc26;
+  color: #361704;
+  border-color: #fffdf8;
+}
+
+.map-popup-list li.is-clickable {
+  padding: 0;
+}
+.map-popup-list li.is-clickable button {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.map-popup-list li.is-clickable button:hover {
+  background: #fff0d4;
+}
+
+.map-vihara-detail-box {
+  margin: 18px 0 20px;
+  padding: 14px 16px;
   border-radius: 16px;
+  background: #fcf7ee;
+  border: 1px solid #f0e2ce;
+}
+.map-vihara-detail-box small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #b45309;
+  margin-bottom: 6px;
+}
+.map-vihara-detail-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #3d1c06;
+}
+.map-popup-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.map-popup-back-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  border: 1px solid #e5d0b4;
+  background: #fcf8f0;
+  color: #5a2d0c;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.map-popup-back-btn:hover {
+  background: #f5e6cf;
 }
 
-.map-camera {
-  transform-origin: 0 0;
-  transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.map-island-layer {
-  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), stroke-opacity 550ms ease;
-}
-
-.map-spotlight {
-  animation: popupFadeIn 450ms cubic-bezier(0.22, 1, 0.36, 1);
+@media (max-width: 680px) {
+  .maplibre-frame {
+    height: 330px;
+  }
 }
 
 @keyframes mapPinPulse {
