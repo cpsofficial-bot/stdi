@@ -237,8 +237,8 @@ const REGIONS: RegionDef[] = [
 ];
 
 const INDONESIA_VIEW = {
-  center: [117.5, -2.5] as [number, number], // [lon, lat]
-  zoom: 3.65,
+  center: [118.0, -2.2] as [number, number], // [lon, lat]
+  zoom: 4.15,
   pitch: 24,
   bearing: 0,
 };
@@ -545,12 +545,9 @@ export function IndonesiaViharaMap({
         <ThaiCornerOrnament position="top-right" color="#F7C348" size={145} />
         <ThaiCornerOrnament position="bottom-left" color="#F7C348" size={130} />
 
-        {/* Header Row inside Map Highlight */}
+        {/* Centered Header + Summary Counters */}
         <div className="map-stage-header">
-          <div>
-            <span className="map-eyebrow">
-              <Sparkles size={13} /> PETA PERSEBARAN STDI · INTERAKTIF 3D
-            </span>
+          <div className="map-header-copy">
             <h1>
               Jejaring Dhamma <em>dari Sumatera hingga Papua.</em>
             </h1>
@@ -560,7 +557,7 @@ export function IndonesiaViharaMap({
             </p>
           </div>
 
-          {/* Floating Summary Counters (Vihara, Sangha, Umat) */}
+          {/* Centered Summary Counters (Vihara, Sangha, Umat) */}
           <div
             className="map-summary-cards"
             role="region"
@@ -853,20 +850,22 @@ export function IndonesiaViharaMap({
                 </Link>
               </>
             ) : (
-              <div className="map-popup-empty">
-                <span className="map-popup-badge">
-                  <Sparkles size={12} /> SEMUA WILAYAH AKTIF
-                </span>
-                <h2>Persebaran Nasional STDI</h2>
-                <p>
-                  Seluruh peta Indonesia sedang aktif menampilkan{" "}
-                  <strong>{viharaList.length} vihara &amp; cetiya</strong> di{" "}
-                  <strong>{regionGroups.length} wilayah</strong>. Klik salah
-                  satu titik di peta atau pilih kota pada dropdown (mis.{" "}
-                  <strong>Jakarta</strong> atau <strong>Tangerang</strong>)
-                  untuk membuka peta kota lengkap beserta titik setiap vihara.
-                </p>
-                <Link href="/vihara" className="button-light map-popup-cta">
+              <div className="map-popup-empty map-popup-empty-row">
+                <div>
+                  <span className="map-popup-badge">
+                    <Sparkles size={12} /> SEMUA WILAYAH AKTIF
+                  </span>
+                  <h2>Persebaran Nasional STDI</h2>
+                  <p>
+                    Seluruh peta Indonesia sedang aktif menampilkan{" "}
+                    <strong>{viharaList.length} vihara &amp; cetiya</strong> di{" "}
+                    <strong>{regionGroups.length} wilayah</strong>. Klik salah
+                    satu titik di peta atau pilih kota pada dropdown (mis.{" "}
+                    <strong>Jakarta</strong> atau <strong>Tangerang</strong>)
+                    untuk membuka peta kota lengkap beserta titik setiap vihara.
+                  </p>
+                </div>
+                <Link href="/vihara" className="button-light map-popup-cta-inline">
                   Lihat Semua {viharaList.length} Vihara <ArrowRight size={15} />
                 </Link>
               </div>
