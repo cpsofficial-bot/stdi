@@ -11,6 +11,7 @@ import {
   Globe2,
   HeartHandshake,
   MapPin,
+  RotateCcw,
   Sparkles,
   Users,
   X,
@@ -44,6 +45,8 @@ interface RegionDef {
     | "Bali & Nusa Tenggara"
     | "Sulawesi & Papua"
     | "Internasional";
+  islandNames: string[];
+  zoom: number;
   lat: number;
   lon: number;
   cities: string[];
@@ -64,6 +67,8 @@ const REGIONS: RegionDef[] = [
     label: "Sumatera Utara",
     subtitle: "Medan & Deli Serdang",
     islandGroup: "Sumatera",
+    islandNames: ["Sumatera"],
+    zoom: 2.05,
     lat: 3.59,
     lon: 98.67,
     cities: ["Medan", "Deli Serdang"],
@@ -73,6 +78,8 @@ const REGIONS: RegionDef[] = [
     label: "Riau",
     subtitle: "Pekanbaru",
     islandGroup: "Sumatera",
+    islandNames: ["Sumatera"],
+    zoom: 2.15,
     lat: 0.51,
     lon: 101.45,
     cities: ["Pekanbaru", "Riau"],
@@ -82,6 +89,8 @@ const REGIONS: RegionDef[] = [
     label: "Jambi",
     subtitle: "Kota Jambi",
     islandGroup: "Sumatera",
+    islandNames: ["Sumatera"],
+    zoom: 2.2,
     lat: -1.61,
     lon: 103.61,
     cities: ["Jambi"],
@@ -91,6 +100,8 @@ const REGIONS: RegionDef[] = [
     label: "Bangka",
     subtitle: "Pangkalpinang",
     islandGroup: "Sumatera",
+    islandNames: ["Bangka", "Sumatera"],
+    zoom: 2.55,
     lat: -2.13,
     lon: 106.11,
     cities: ["Bangka"],
@@ -100,6 +111,8 @@ const REGIONS: RegionDef[] = [
     label: "Belitung",
     subtitle: "Tanjungpandan",
     islandGroup: "Sumatera",
+    islandNames: ["Belitung", "Bangka"],
+    zoom: 2.55,
     lat: -2.74,
     lon: 107.64,
     cities: ["Belitung"],
@@ -109,6 +122,8 @@ const REGIONS: RegionDef[] = [
     label: "Tangerang & Banten",
     subtitle: "Tangerang, Sewan & Sodong",
     islandGroup: "Jawa",
+    islandNames: ["Jawa"],
+    zoom: 2.85,
     lat: -6.12,
     lon: 106.15,
     cities: ["Tangerang", "Sewan", "Sodong"],
@@ -118,6 +133,8 @@ const REGIONS: RegionDef[] = [
     label: "Jakarta, Bogor & Bekasi",
     subtitle: "DKI Jakarta & Sekitarnya",
     islandGroup: "Jawa",
+    islandNames: ["Jawa"],
+    zoom: 2.85,
     lat: -6.32,
     lon: 107.02,
     cities: ["Jakarta", "Bekasi", "Bogor"],
@@ -127,6 +144,8 @@ const REGIONS: RegionDef[] = [
     label: "Bandung & Purwakarta",
     subtitle: "Jawa Barat",
     islandGroup: "Jawa",
+    islandNames: ["Jawa"],
+    zoom: 2.7,
     lat: -6.92,
     lon: 107.82,
     cities: ["Bandung", "Puwakarta", "Purwakarta"],
@@ -136,6 +155,8 @@ const REGIONS: RegionDef[] = [
     label: "Jawa Tengah",
     subtitle: "Temanggung, Magelang, Semarang & Jepara",
     islandGroup: "Jawa",
+    islandNames: ["Jawa"],
+    zoom: 2.45,
     lat: -7.22,
     lon: 110.32,
     cities: ["Temanggung", "Magelang", "Semarang", "Jepara"],
@@ -145,6 +166,8 @@ const REGIONS: RegionDef[] = [
     label: "Jawa Timur",
     subtitle: "Banyuwangi",
     islandGroup: "Jawa",
+    islandNames: ["Jawa", "Bali"],
+    zoom: 2.65,
     lat: -8.22,
     lon: 114.25,
     cities: ["Banyuwangi"],
@@ -154,6 +177,8 @@ const REGIONS: RegionDef[] = [
     label: "Bali",
     subtitle: "Badung, Bali",
     islandGroup: "Bali & Nusa Tenggara",
+    islandNames: ["Bali"],
+    zoom: 2.9,
     lat: -8.62,
     lon: 115.22,
     cities: ["Bali"],
@@ -163,6 +188,8 @@ const REGIONS: RegionDef[] = [
     label: "Nusa Tenggara Barat",
     subtitle: "Lombok Utara",
     islandGroup: "Bali & Nusa Tenggara",
+    islandNames: ["Lombok", "Bali"],
+    zoom: 2.9,
     lat: -8.52,
     lon: 116.35,
     cities: ["Lombok"],
@@ -172,6 +199,8 @@ const REGIONS: RegionDef[] = [
     label: "Sulawesi Utara",
     subtitle: "Manado",
     islandGroup: "Sulawesi & Papua",
+    islandNames: ["Sulawesi"],
+    zoom: 2.15,
     lat: 1.48,
     lon: 124.84,
     cities: ["Manado"],
@@ -181,6 +210,8 @@ const REGIONS: RegionDef[] = [
     label: "Papua",
     subtitle: "Sentani, Jayapura",
     islandGroup: "Sulawesi & Papua",
+    islandNames: ["Papua"],
+    zoom: 2.0,
     lat: -2.56,
     lon: 140.52,
     cities: ["Papua"],
@@ -190,6 +221,8 @@ const REGIONS: RegionDef[] = [
     label: "Bodhgaya, India",
     subtitle: "Vihara Binaan Internasional",
     islandGroup: "Internasional",
+    islandNames: [],
+    zoom: 1,
     lat: 0,
     lon: 0,
     cities: ["India"],
@@ -472,7 +505,7 @@ export function IndonesiaViharaMap({
     [regionGroups]
   );
 
-  const [selectedId, setSelectedId] = useState<string | null>("jateng");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({
@@ -532,6 +565,29 @@ export function IndonesiaViharaMap({
     () => regionGroups.find((r) => r.id === selectedId) ?? null,
     [regionGroups, selectedId]
   );
+
+  // Smooth camera zoom & pan to active region (full Indonesia when null)
+  const cameraTransform = useMemo(() => {
+    if (!activeRegion || activeRegion.isInternational) {
+      return { zoom: 1, tx: 0, ty: 0 };
+    }
+    const z = activeRegion.zoom;
+    const rawTx = VIEW_W / 2 - activeRegion.x * z;
+    const rawTy = VIEW_H / 2 - activeRegion.y * z;
+    // Clamp gently so the map stays nicely framed inside the viewport
+    const minTx = VIEW_W - VIEW_W * z - 40;
+    const maxTx = 40;
+    const minTy = VIEW_H - VIEW_H * z - 30;
+    const maxTy = 30;
+    return {
+      zoom: z,
+      tx: Math.max(minTx, Math.min(maxTx, rawTx)),
+      ty: Math.max(minTy, Math.min(maxTy, rawTy)),
+    };
+  }, [activeRegion]);
+
+  const pinScale = 1 / Math.sqrt(cameraTransform.zoom);
+  const isAllMode = !activeRegion;
 
   const islandPaths = useMemo(
     () =>
@@ -699,160 +755,272 @@ export function IndonesiaViharaMap({
 
                   <rect width={VIEW_W} height={VIEW_H} fill="url(#mapGlow)" />
 
-                  {/* Subtle topographic ocean grid */}
-                  <line
-                    x1={PAD_X}
-                    y1={project(0, LON_MIN)[1]}
-                    x2={VIEW_W - PAD_X}
-                    y2={project(0, LON_MAX)[1]}
-                    stroke="rgba(252, 211, 77, 0.16)"
-                    strokeDasharray="6 8"
-                    strokeWidth="1"
-                  />
-
-                  {/* Layer 1: Soft ambient ocean shadow */}
+                  {/* Animated Camera Group: Smooth Zoom & Pan */}
                   <g
-                    transform="translate(0, 12)"
-                    opacity="0.45"
-                    filter="url(#islandSoftShadow)"
+                    className="map-camera"
+                    style={{
+                      transform: `translate(${cameraTransform.tx.toFixed(1)}px, ${cameraTransform.ty.toFixed(1)}px) scale(${cameraTransform.zoom})`,
+                    }}
                   >
-                    {islandPaths.map((island) => (
-                      <path
-                        key={`shadow-${island.name}`}
-                        d={island.d}
-                        fill="#1D0A01"
-                      />
-                    ))}
-                  </g>
+                    {/* Subtle topographic ocean grid */}
+                    <line
+                      x1={PAD_X}
+                      y1={project(0, LON_MIN)[1]}
+                      x2={VIEW_W - PAD_X}
+                      y2={project(0, LON_MAX)[1]}
+                      stroke="rgba(252, 211, 77, 0.16)"
+                      strokeDasharray="6 8"
+                      strokeWidth="1"
+                    />
 
-                  {/* Layer 2: 3D Extruded Island Thickness (bottom & mid bevels) */}
-                  <g transform="translate(0, 8)">
-                    {islandPaths.map((island) => (
-                      <path
-                        key={`extrude-deep-${island.name}`}
-                        d={island.d}
-                        fill="#2A1002"
-                        stroke="#2A1002"
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                      />
-                    ))}
-                  </g>
-                  <g transform="translate(0, 4.5)">
-                    {islandPaths.map((island) => (
-                      <path
-                        key={`extrude-mid-${island.name}`}
-                        d={island.d}
-                        fill="url(#islandEdgeGrad)"
-                        stroke="#572608"
-                        strokeOpacity="0.6"
-                        strokeWidth="1"
-                        strokeLinejoin="round"
-                      />
-                    ))}
-                  </g>
-
-                  {/* Layer 3: Raised Illuminated Top Surface */}
-                  <g className="map-islands">
-                    {islandPaths.map((island) => (
-                      <path
-                        key={`top-${island.name}`}
-                        d={island.d}
-                        fill="url(#islandTopGrad)"
-                        stroke="#FDE08D"
-                        strokeOpacity="0.62"
-                        strokeWidth="1.25"
-                        strokeLinejoin="round"
-                      />
-                    ))}
-                  </g>
-
-                  {/* Layer 4: Semi-3D Floating Vihara Pins */}
-                  <g className="map-pins">
-                    {domesticRegions.map((region, idx) => {
-                      const isActive = region.id === selectedId;
-                      const radius =
-                        region.count >= 10 ? 15 : region.count >= 3 ? 12.5 : 10.5;
-                      const floatDelay = `${(idx % 6) * 0.45}s`;
-
-                      return (
-                        <g
-                          key={region.id}
-                          transform={`translate(${region.x}, ${region.y})`}
-                          className={`map-pin ${isActive ? "is-active" : ""}`}
-                          onClick={() => setSelectedId(region.id)}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`${region.label}: ${region.count} vihara`}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              setSelectedId(region.id);
-                            }
-                          }}
-                        >
-                          {/* Soft ripple ring on island surface */}
-                          <ellipse
-                            cx="0"
-                            cy="3"
-                            rx={radius + 6}
-                            ry={(radius + 6) * 0.55}
-                            className="map-pin-pulse"
-                            style={{ animationDelay: floatDelay }}
-                            fill={isActive ? "#FCD34D" : "#F59E0B"}
+                    {/* Layer 1: Soft ambient ocean shadow */}
+                    <g
+                      transform="translate(0, 12)"
+                      opacity="0.45"
+                      filter="url(#islandSoftShadow)"
+                    >
+                      {islandPaths.map((island) => {
+                        const isHighlighted =
+                          isAllMode ||
+                          Boolean(
+                            activeRegion?.islandNames.includes(island.name)
+                          );
+                        return (
+                          <path
+                            key={`shadow-${island.name}`}
+                            d={island.d}
+                            fill="#1D0A01"
+                            className="map-island-layer"
+                            style={{ opacity: isHighlighted ? 1 : 0.22 }}
                           />
-                          {/* Soft ground shadow beneath floating pin */}
-                          <ellipse
-                            cx="0"
-                            cy="4"
-                            rx={radius * 0.72}
-                            ry={radius * 0.36}
-                            fill="rgba(26, 10, 2, 0.52)"
-                          />
+                        );
+                      })}
+                    </g>
 
-                          {/* Floating 3D Pin Head + Stem */}
+                    {/* Layer 2: 3D Extruded Island Thickness (bottom & mid bevels) */}
+                    <g transform="translate(0, 8)">
+                      {islandPaths.map((island) => {
+                        const isHighlighted =
+                          isAllMode ||
+                          Boolean(
+                            activeRegion?.islandNames.includes(island.name)
+                          );
+                        return (
+                          <path
+                            key={`extrude-deep-${island.name}`}
+                            d={island.d}
+                            fill="#2A1002"
+                            stroke="#2A1002"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                            className="map-island-layer"
+                            style={{ opacity: isHighlighted ? 1 : 0.28 }}
+                          />
+                        );
+                      })}
+                    </g>
+                    <g transform="translate(0, 4.5)">
+                      {islandPaths.map((island) => {
+                        const isHighlighted =
+                          isAllMode ||
+                          Boolean(
+                            activeRegion?.islandNames.includes(island.name)
+                          );
+                        return (
+                          <path
+                            key={`extrude-mid-${island.name}`}
+                            d={island.d}
+                            fill="url(#islandEdgeGrad)"
+                            stroke="#572608"
+                            strokeOpacity="0.6"
+                            strokeWidth="1"
+                            strokeLinejoin="round"
+                            className="map-island-layer"
+                            style={{ opacity: isHighlighted ? 1 : 0.28 }}
+                          />
+                        );
+                      })}
+                    </g>
+
+                    {/* Layer 3: Raised Illuminated Top Surface */}
+                    <g className="map-islands">
+                      {islandPaths.map((island) => {
+                        const isHighlighted =
+                          isAllMode ||
+                          Boolean(
+                            activeRegion?.islandNames.includes(island.name)
+                          );
+                        const isFocusedIsland =
+                          !isAllMode &&
+                          Boolean(
+                            activeRegion?.islandNames.includes(island.name)
+                          );
+                        return (
+                          <path
+                            key={`top-${island.name}`}
+                            d={island.d}
+                            fill="url(#islandTopGrad)"
+                            stroke={isFocusedIsland ? "#FFF3C4" : "#FDE08D"}
+                            strokeOpacity={isFocusedIsland ? 0.92 : 0.58}
+                            strokeWidth={isFocusedIsland ? 1.6 : 1.2}
+                            strokeLinejoin="round"
+                            className="map-island-layer"
+                            style={{ opacity: isHighlighted ? 1 : 0.26 }}
+                          />
+                        );
+                      })}
+                    </g>
+
+                    {/* Focused Area Spotlight Ring on Island Surface */}
+                    {activeRegion && !activeRegion.isInternational && (
+                      <g
+                        transform={`translate(${activeRegion.x}, ${activeRegion.y})`}
+                        className="map-spotlight"
+                        style={{ pointerEvents: "none" }}
+                      >
+                        <ellipse
+                          cx="0"
+                          cy="2"
+                          rx={42 * pinScale}
+                          ry={24 * pinScale}
+                          fill="rgba(252, 211, 77, 0.22)"
+                          stroke="#FDE08D"
+                          strokeWidth={1.4 * pinScale}
+                          strokeDasharray={`${4 * pinScale} ${4 * pinScale}`}
+                        />
+                      </g>
+                    )}
+
+                    {/* Layer 4: Semi-3D Floating Vihara Pins */}
+                    <g className="map-pins">
+                      {domesticRegions.map((region, idx) => {
+                        const isActive = region.id === selectedId;
+                        const isDimmed = !isAllMode && !isActive;
+                        const radius =
+                          region.count >= 10
+                            ? 15
+                            : region.count >= 3
+                            ? 12.5
+                            : 10.5;
+                        const floatDelay = `${(idx % 6) * 0.45}s`;
+
+                        return (
                           <g
-                            className="map-pin-float"
-                            style={{ animationDelay: floatDelay }}
+                            key={region.id}
+                            transform={`translate(${region.x}, ${region.y}) scale(${pinScale.toFixed(3)})`}
+                            className={`map-pin ${isActive ? "is-active" : ""} ${
+                              isDimmed ? "is-dimmed" : ""
+                            }`}
+                            onClick={() =>
+                              setSelectedId(isActive ? null : region.id)
+                            }
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`${region.label}: ${region.count} vihara`}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setSelectedId(isActive ? null : region.id);
+                              }
+                            }}
                           >
-                            <line
-                              x1="0"
-                              y1="3"
-                              x2="0"
-                              y2={isActive ? -14 : -10}
-                              stroke={isActive ? "#FFF7D6" : "#FCD34D"}
-                              strokeWidth={isActive ? 2.2 : 1.6}
-                              strokeLinecap="round"
-                            />
-                            <g
-                              transform={`translate(0, ${isActive ? -16 : -11})`}
-                              filter={isActive ? "url(#pinSoftGlow)" : undefined}
-                            >
-                              <circle
-                                r={radius}
-                                fill={
-                                  isActive
-                                    ? "url(#pinOrbActive)"
-                                    : "url(#pinOrbDefault)"
-                                }
-                                stroke="#FFFBF0"
-                                strokeWidth={isActive ? 2.4 : 1.6}
+                            {/* Soft ripple ring on island surface */}
+                            {!isDimmed && (
+                              <ellipse
+                                cx="0"
+                                cy="3"
+                                rx={radius + 6}
+                                ry={(radius + 6) * 0.55}
+                                className="map-pin-pulse"
+                                style={{ animationDelay: floatDelay }}
+                                fill={isActive ? "#FCD34D" : "#F59E0B"}
                               />
-                              <text
-                                y="0.5"
-                                textAnchor="middle"
-                                dominantBaseline="central"
-                                fill={isActive ? "#3A1905" : "#FFFDF8"}
-                                fontSize={region.count >= 10 ? "10.5" : "9.5"}
-                                fontWeight="800"
+                            )}
+                            {/* Soft ground shadow beneath floating pin */}
+                            <ellipse
+                              cx="0"
+                              cy="4"
+                              rx={radius * 0.72}
+                              ry={radius * 0.36}
+                              fill="rgba(26, 10, 2, 0.52)"
+                            />
+
+                            {/* Floating 3D Pin Head + Stem */}
+                            <g
+                              className="map-pin-float"
+                              style={{ animationDelay: floatDelay }}
+                            >
+                              <line
+                                x1="0"
+                                y1="3"
+                                x2="0"
+                                y2={isActive ? -16 : -10}
+                                stroke={isActive ? "#FFF7D6" : "#FCD34D"}
+                                strokeWidth={isActive ? 2.2 : 1.6}
+                                strokeLinecap="round"
+                              />
+                              <g
+                                transform={`translate(0, ${
+                                  isActive ? -18 : -11
+                                })`}
+                                filter={
+                                  isActive ? "url(#pinSoftGlow)" : undefined
+                                }
                               >
-                                {region.count}
-                              </text>
+                                <circle
+                                  r={radius}
+                                  fill={
+                                    isActive
+                                      ? "url(#pinOrbActive)"
+                                      : "url(#pinOrbDefault)"
+                                  }
+                                  stroke="#FFFBF0"
+                                  strokeWidth={isActive ? 2.4 : 1.6}
+                                />
+                                <text
+                                  y="0.5"
+                                  textAnchor="middle"
+                                  dominantBaseline="central"
+                                  fill={isActive ? "#3A1905" : "#FFFDF8"}
+                                  fontSize={
+                                    region.count >= 10 ? "10.5" : "9.5"
+                                  }
+                                  fontWeight="800"
+                                >
+                                  {region.count}
+                                </text>
+                              </g>
                             </g>
+
+                            {/* Floating City Label when focused */}
+                            {isActive && (
+                              <g transform={`translate(0, ${-radius - 32})`}>
+                                <rect
+                                  x="-68"
+                                  y="-12"
+                                  width="136"
+                                  height="22"
+                                  rx="11"
+                                  fill="rgba(43, 18, 4, 0.9)"
+                                  stroke="#FCD34D"
+                                  strokeWidth="1"
+                                />
+                                <text
+                                  y="0"
+                                  textAnchor="middle"
+                                  dominantBaseline="central"
+                                  fill="#FFF9EE"
+                                  fontSize="9.5"
+                                  fontWeight="700"
+                                >
+                                  {region.label}
+                                </text>
+                              </g>
+                            )}
                           </g>
-                        </g>
-                      );
-                    })}
+                        );
+                      })}
+                    </g>
                   </g>
                 </svg>
               </div>
@@ -884,7 +1052,11 @@ export function IndonesiaViharaMap({
                           <small>{activeRegion.count} vihara</small>
                         </>
                       ) : (
-                        <strong>Pilih wilayah / kota...</strong>
+                        <>
+                          <Sparkles size={14} />
+                          <strong>Semua Wilayah Indonesia</strong>
+                          <small>{viharaList.length} vihara</small>
+                        </>
                       )}
                     </span>
                     <ChevronDown
@@ -901,6 +1073,29 @@ export function IndonesiaViharaMap({
                       role="listbox"
                       aria-label="Daftar wilayah persebaran vihara STDI"
                     >
+                      <div className="map-dropdown-group">
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={isAllMode}
+                          className={`map-dropdown-option ${
+                            isAllMode ? "is-selected" : ""
+                          }`}
+                          onClick={() => {
+                            setSelectedId(null);
+                            setDropdownOpen(false);
+                          }}
+                        >
+                          <span className="map-dropdown-opt-text">
+                            <strong>Semua Wilayah (Tampilan Penuh)</strong>
+                            <small>Nyalakan seluruh peta Indonesia</small>
+                          </span>
+                          <span className="map-dropdown-opt-count">
+                            {viharaList.length}
+                          </span>
+                        </button>
+                      </div>
+
                       {groupedDropdown.map(({ group, regions }) => (
                         <div key={group} className="map-dropdown-group">
                           <div className="map-dropdown-group-title">
@@ -939,6 +1134,17 @@ export function IndonesiaViharaMap({
                 </div>
 
                 <div className="map-step-buttons" aria-label="Navigasi wilayah">
+                  {!isAllMode && (
+                    <button
+                      type="button"
+                      className="map-step-btn"
+                      aria-label="Tampilkan semua wilayah"
+                      title="Semua wilayah"
+                      onClick={() => setSelectedId(null)}
+                    >
+                      <RotateCcw size={15} />
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="map-step-btn"
@@ -1010,12 +1216,15 @@ export function IndonesiaViharaMap({
             ) : (
               <div className="map-popup-empty">
                 <span className="map-popup-badge">
-                  <MapPin size={12} /> PILIH TITIK PETA
+                  <Sparkles size={12} /> SEMUA WILAYAH AKTIF
                 </span>
-                <h2>Jelajahi persebaran vihara STDI</h2>
+                <h2>Persebaran Nasional STDI</h2>
                 <p>
-                  Pilih salah satu titik di peta Indonesia atau tombol wilayah di
-                  bawah untuk melihat daftar vihara di daerah tersebut.
+                  Seluruh peta Indonesia sedang menyala menampilkan{" "}
+                  <strong>{viharaList.length} vihara &amp; cetiya</strong> di{" "}
+                  <strong>{regionGroups.length} wilayah</strong>. Pilih salah
+                  satu titik di peta atau wilayah pada dropdown untuk{" "}
+                  <em>zoom-in</em> dan melihat detail lokasinya.
                 </p>
                 <Link href="/vihara" className="button-light map-popup-cta">
                   Lihat Semua {viharaList.length} Vihara <ArrowRight size={15} />
