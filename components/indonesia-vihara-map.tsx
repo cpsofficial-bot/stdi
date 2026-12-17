@@ -243,6 +243,12 @@ const INDONESIA_VIEW = {
   bearing: 0,
 };
 
+// Lock map panning & zooming to Indonesian archipelago bounds
+const INDONESIA_BOUNDS: [[number, number], [number, number]] = [
+  [90.5, -14.0], // Southwest (West of Aceh / South of NTT)
+  [145.5, 9.5],  // Northeast (East of Papua / North of Sulawesi)
+];
+
 const MAPLIBRE_VERSION = "4.7.1";
 const MAPLIBRE_JS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
 const MAPLIBRE_CSS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`;
@@ -389,9 +395,20 @@ export function IndonesiaViharaMap({
           style: "https://tiles.openfreemap.org/styles/liberty",
           center: INDONESIA_VIEW.center,
           zoom: INDONESIA_VIEW.zoom,
+          minZoom: 3.5,
+          maxBounds: INDONESIA_BOUNDS,
           pitch: INDONESIA_VIEW.pitch,
           bearing: INDONESIA_VIEW.bearing,
           maxPitch: 60,
+          cooperativeGestures: true,
+          locale: {
+            "CooperativeGesturesHandler.WindowsHelpText":
+              "Gunakan Ctrl + scroll untuk memperbesar peta",
+            "CooperativeGesturesHandler.MacHelpText":
+              "Gunakan ⌘ + scroll untuk memperbesar peta",
+            "CooperativeGesturesHandler.MobileHelpText":
+              "Gunakan dua jari untuk menggeser peta",
+          },
           attributionControl: false,
         });
 
@@ -430,6 +447,13 @@ export function IndonesiaViharaMap({
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !mapReady) return;
+
+    // Relax bounds temporarily only when viewing international vihara (Bodhgaya, India)
+    if (activeRegion?.isInternational) {
+      map.setMaxBounds(null);
+    } else {
+      map.setMaxBounds(INDONESIA_BOUNDS);
+    }
 
     if (activeVihara) {
       const [lat, lon] = activeVihara.coords;
