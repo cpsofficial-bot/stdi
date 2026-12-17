@@ -2929,18 +2929,19 @@ a.map-stat-card:hover {
 
 .map-dropdown-menu {
   position: absolute;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
+  bottom: auto;
   left: 0;
   right: 0;
-  max-height: 290px;
+  max-height: 310px;
   overflow-y: auto;
   background: #fffdf8;
   color: #2b180a;
   border: 1px solid #ecd4b3;
   border-radius: 18px;
   padding: 8px;
-  box-shadow: 0 20px 48px rgba(34, 14, 4, 0.38);
-  z-index: 40;
+  box-shadow: 0 20px 48px rgba(34, 14, 4, 0.24);
+  z-index: 60;
   animation: popupFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .map-dropdown-group + .map-dropdown-group {
