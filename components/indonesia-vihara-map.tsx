@@ -15,6 +15,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  Search,
   Sparkles,
   Users,
   X,
@@ -330,6 +331,7 @@ export function IndonesiaViharaMap({
 
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedViharaId, setSelectedViharaId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [zoomLevel, setZoomLevel] = useState<number>(INDONESIA_VIEW.zoomDesktop);
@@ -337,11 +339,20 @@ export function IndonesiaViharaMap({
   const MIN_ZOOM = 2.5;
   const MAX_ZOOM = 16;
 
+  // Refs to coordinate manual zoom-out auto-reset without fighting flyTo
+  const isFlyingRef = useRef(false);
+  const skipNextFlyRef = useRef(false);
+  const selectedRegionRef = useRef<string | null>(null);
+  const selectedViharaRef = useRef<number | null>(null);
+  selectedRegionRef.current = selectedRegionId;
+  selectedViharaRef.current = selectedViharaId;
+
   const handleSliderZoom = (nextZoom: number) => {
     const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
     setZoomLevel(clamped);
     const map = mapInstanceRef.current;
     if (map) {
+      isFlyingRef.current = false;
       map.jumpTo({ zoom: clamped });
     }
   };
@@ -349,6 +360,7 @@ export function IndonesiaViharaMap({
   const handleStepZoom = (delta: number) => {
     const map = mapInstanceRef.current;
     if (!map) return;
+    isFlyingRef.current = false;
     const target = Math.max(
       MIN_ZOOM,
       Math.min(MAX_ZOOM, map.getZoom() + delta)
@@ -387,9 +399,43 @@ export function IndonesiaViharaMap({
 
   const isAllMode = !activeRegion;
 
+  const allViharaWithRegion = useMemo(() => {
+    return regionGroups.flatMap((region) =>
+      region.items.map((item) => ({
+        ...item,
+        regionId: region.id,
+        regionLabel: region.label,
+      }))
+    );
+  }, [regionGroups]);
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return allViharaWithRegion
+      .filter(
+        (v) =>
+          v.namaVihara.toLowerCase().includes(q) ||
+          v.kota.toLowerCase().includes(q) ||
+          v.alamat.toLowerCase().includes(q) ||
+          (v.kepalaVihara && v.kepalaVihara.toLowerCase().includes(q))
+      )
+      .slice(0, 12);
+  }, [allViharaWithRegion, searchQuery]);
+
   const selectRegion = (regionId: string | null) => {
+    skipNextFlyRef.current = false;
     setSelectedRegionId(regionId);
     setSelectedViharaId(null);
+    setSearchQuery("");
+    setDropdownOpen(false);
+  };
+
+  const selectViharaFromSearch = (regionId: string, viharaId: number) => {
+    skipNextFlyRef.current = false;
+    setSelectedRegionId(regionId);
+    setSelectedViharaId(viharaId);
+    setSearchQuery("");
     setDropdownOpen(false);
   };
 
@@ -451,9 +497,26 @@ export function IndonesiaViharaMap({
         );
 
         map.on("zoom", () => {
-          if (!cancelled) {
-            setZoomLevel(Number(map.getZoom().toFixed(2)));
+          if (cancelled) return;
+          const z = Number(map.getZoom().toFixed(2));
+          setZoomLevel(z);
+
+          // Auto-show all vihara when user manually zooms out
+          if (!isFlyingRef.current) {
+            if (selectedViharaRef.current !== null && z < 11.8) {
+              skipNextFlyRef.current = true;
+              setSelectedViharaId(null);
+            }
+            if (selectedRegionRef.current !== null && z < 6.8) {
+              skipNextFlyRef.current = true;
+              setSelectedViharaId(null);
+              setSelectedRegionId(null);
+            }
           }
+        });
+
+        map.on("moveend", () => {
+          isFlyingRef.current = false;
         });
 
         map.on("load", () => {
@@ -491,8 +554,15 @@ export function IndonesiaViharaMap({
       map.setMaxBounds(INDONESIA_BOUNDS);
     }
 
+    // If selection cleared via manual zoom-out, don't snap the camera back
+    if (skipNextFlyRef.current) {
+      skipNextFlyRef.current = false;
+      return;
+    }
+
     if (activeVihara) {
       const [lat, lon] = activeVihara.coords;
+      isFlyingRef.current = true;
       map.flyTo({
         center: [lon, lat],
         zoom: 14.5,
@@ -505,6 +575,7 @@ export function IndonesiaViharaMap({
     }
 
     if (!activeRegion) {
+      isFlyingRef.current = true;
       map.flyTo({
         center: INDONESIA_VIEW.center,
         zoom: getInitialIndonesiaZoom(),
@@ -517,6 +588,7 @@ export function IndonesiaViharaMap({
     }
 
     const [lat, lon] = activeRegion.center;
+    isFlyingRef.current = true;
     map.flyTo({
       center: [lon, lat],
       zoom: activeRegion.zoom,
@@ -732,9 +804,32 @@ export function IndonesiaViharaMap({
           </div>
         </div>
 
-        {/* Right Side Panel: Structured Region Selector + Detail Area */}
+        {/* Right Side Panel: Search Vihara + Structured Region Selector + Detail Area */}
         <div className="map-side-panel">
           <div className="map-selector-bar map-selector-compact">
+            {/* Search Vihara Input */}
+            <div className="map-search-box">
+              <Search size={15} className="map-search-icon" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari nama vihara atau kota..."
+                aria-label="Cari nama vihara"
+                className="map-search-input"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="map-search-clear"
+                  aria-label="Hapus pencarian"
+                  onClick={() => setSearchQuery("")}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
             <div className="map-selector-top-row">
               <div className="map-selector-label">
                 <MapPin size={14} />
@@ -866,14 +961,55 @@ export function IndonesiaViharaMap({
           {/* Detail Panel cleanly integrated on right side */}
           <aside
             key={
-              activeVihara
+              searchQuery.trim()
+                ? "search"
+                : activeVihara
                 ? `v-${activeVihara.id}`
                 : activeRegion?.id ?? "all"
             }
             className="map-popup-card map-detail-seamless"
             aria-live="polite"
           >
-            {activeVihara ? (
+            {searchQuery.trim() ? (
+              <>
+                <div className="map-popup-top">
+                  <div>
+                    <span className="map-popup-badge">
+                      <Search size={12} /> {searchResults.length} HASIL PENCARIAN
+                    </span>
+                    <h2>Hasil Pencarian</h2>
+                    <p>
+                      Klik nama vihara untuk langsung zoom ke lokasinya di peta.
+                    </p>
+                  </div>
+                </div>
+
+                {searchResults.length > 0 ? (
+                  <ul className="map-popup-list map-popup-list-side">
+                    {searchResults.map((v) => (
+                      <li key={v.id} className="is-clickable">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            selectViharaFromSearch(v.regionId, v.id)
+                          }
+                        >
+                          <strong>{v.namaVihara}</strong>
+                          <span>
+                            {v.kota}
+                            {v.kepalaVihara ? ` · ${v.kepalaVihara}` : ""}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="map-search-empty">
+                    Tidak ditemukan vihara untuk &ldquo;{searchQuery}&rdquo;.
+                  </p>
+                )}
+              </>
+            ) : activeVihara ? (
               <>
                 <div className="map-popup-top">
                   <div>

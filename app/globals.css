@@ -2472,6 +2472,57 @@ a.map-stat-card:hover {
   padding: 0 0 16px;
   border-bottom: 1px solid #eadbc8;
 }
+.map-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.map-search-icon {
+  position: absolute;
+  left: 13px;
+  color: #9a6d4b;
+  pointer-events: none;
+}
+.map-search-input {
+  width: 100%;
+  padding: 10px 34px 10px 36px;
+  border-radius: 14px;
+  border: 1px solid #e2cdb3;
+  background: #ffffff;
+  color: #3d1c06;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  box-shadow: 0 4px 14px rgba(90, 45, 12, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.map-search-input::placeholder {
+  color: #9e816b;
+}
+.map-search-input:focus {
+  border-color: #d97a1e;
+  box-shadow: 0 0 0 3px rgba(232, 119, 23, 0.14);
+}
+.map-search-clear {
+  position: absolute;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: #f5e6cf;
+  color: #5a2d0c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.map-search-empty {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #7a5c47;
+  line-height: 1.6;
+}
 .map-selector-top-row {
   display: flex;
   align-items: center;
