@@ -310,13 +310,28 @@ function SearchableDropdown({
   );
 }
 
-function buildWhatsAppHref(rawWa: string | null): string | null {
-  if (!rawWa) return null;
-  const firstPart = rawWa.split("/")[0].trim();
-  const digits = firstPart.replace(/\D/g, "");
-  if (!digits) return null;
-  const normalized = digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
-  return `https://wa.me/62${normalized}`;
+function parseWhatsAppContacts(
+  rawWa: string | null
+): Array<{ label: string; href: string | null }> {
+  if (!rawWa) return [];
+  return rawWa
+    .split(/\s*[\/&]\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const digits = part.replace(/\D/g, "");
+      if (!digits) return { label: part, href: null };
+      const normalized = digits.startsWith("62")
+        ? digits
+        : digits.startsWith("0")
+        ? `62${digits.slice(1)}`
+        : `62${digits}`;
+      const label =
+        part.startsWith("0") || part.startsWith("+") || part.startsWith("62")
+          ? part
+          : `0${part}`;
+      return { label, href: `https://wa.me/${normalized}` };
+    });
 }
 
 function capitalizeWords(str: string) {
@@ -448,7 +463,7 @@ export default function ViharaPage() {
       {/* Editorial Header */}
       <section className="subpage-hero wrap">
         <div className="section-index">
-          JEJARING VIHARA <span>/</span> NAUNGAN STDI 2025
+          JEJARING VIHARA <span>/</span> NAUNGAN STDI 2026
         </div>
         <h1>
           Ruang berlatih &amp; bertumbuh
@@ -790,7 +805,7 @@ export default function ViharaPage() {
               }}
             >
               {paginatedVihara.map((vihara, index) => {
-                const waHref = buildWhatsAppHref(vihara.noWa);
+                const waContacts = parseWhatsAppContacts(vihara.noWa);
                 const overallNumber = startIndex + index + 1;
 
                 return (
@@ -983,23 +998,41 @@ export default function ViharaPage() {
                           <MessageCircle size={14} />
                           <span>No. WA</span>
                         </span>
-                        {vihara.noWa ? (
-                          waHref ? (
-                            <a
-                              href={waHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{
-                                color: "#043b3b",
-                                fontWeight: 600,
-                                textDecoration: "underline",
-                              }}
-                            >
-                              0{vihara.noWa}
-                            </a>
-                          ) : (
-                            <span style={{ color: "#334155" }}>0{vihara.noWa}</span>
-                          )
+                        {waContacts.length > 0 ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              justifyContent: "flex-end",
+                              gap: "0.35rem 0.65rem",
+                              textAlign: "right",
+                            }}
+                          >
+                            {waContacts.map((contact, idx) =>
+                              contact.href ? (
+                                <a
+                                  key={`${contact.href}-${idx}`}
+                                  href={contact.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{
+                                    color: "#043b3b",
+                                    fontWeight: 600,
+                                    textDecoration: "underline",
+                                  }}
+                                >
+                                  {contact.label}
+                                </a>
+                              ) : (
+                                <span
+                                  key={`${contact.label}-${idx}`}
+                                  style={{ color: "#334155" }}
+                                >
+                                  {contact.label}
+                                </span>
+                              )
+                            )}
+                          </div>
                         ) : (
                           <span style={{ color: "#94a3b8" }}>—</span>
                         )}
