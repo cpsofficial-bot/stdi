@@ -10,6 +10,7 @@ export interface HeroEventItem {
   title: string;
   excerpt: string;
   dateLabel: string;
+  location?: string;
   image: string | StaticImageData;
 }
 
@@ -157,12 +158,21 @@ export function HeroCarousel({
   if (!slides || total === 0) return null;
 
   const current = slides[activeIndex];
+  const hasRealExcerpt =
+    Boolean(current.excerpt) &&
+    current.excerpt.trim() !== "-" &&
+    current.excerpt.trim().toLowerCase() !== "lorem ipsum";
+  const heroSubtitle = hasRealExcerpt
+    ? current.excerpt
+    : current.location
+    ? `Bertempat di ${current.location}. Terbuka untuk umat, keluarga, dan siapa pun yang ingin mengenal Dhamma.`
+    : "Terbuka untuk umat, keluarga, dan siapa pun yang ingin berlatih serta mengenal Dhamma bersama.";
   const handlePrev = () => scrollToLogicalSlide(activeIndex - 1, "smooth");
   const handleNext = () => scrollToLogicalSlide(activeIndex + 1, "smooth");
 
   return (
     <section
-      className="hero wrap"
+      className="hero hero-modern wrap"
       aria-label="Acara utama"
       aria-roledescription="carousel"
       onMouseEnter={() => setIsPaused(true)}
@@ -230,7 +240,7 @@ export function HeroCarousel({
             current.title
           )}
         </h1>
-        <p className="hero-description">{current.excerpt}</p>
+        <p className="hero-description">{heroSubtitle}</p>
 
         <div
           style={{

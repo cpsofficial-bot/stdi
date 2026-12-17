@@ -1,5 +1,9 @@
 import { sanghaImg } from '@/public/images/sangha';
 
+export const stddiStats = {
+  umatCountLabel: "15.000+",
+};
+
 export const events = [
   {
     slug: 'magha-puja-2027',

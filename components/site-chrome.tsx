@@ -66,13 +66,18 @@ export function SiteFooter() {
   return (
     <footer className="site-footer wrap">
       <Link href="/" className="brand">
-        <span className="brand-mark">B</span>
+        <Image
+          src={logostdi}
+          alt="logo-stdi"
+          height={42}
+          width={42}
+        />
         <span>
           <strong>STDI</strong>
-          <small>VIHARA & PUSAT DHAMMA</small>
+          <small>SAṄGHA THERAVĀDA DHAMMAYUT INDONESIA</small>
         </span>
       </Link>
-      <p>Semoga semua makhluk berbahagia.</p>
+      <p>Sabbe sattā bhavantu sukhitattā — Semoga semua makhluk berbahagia.</p>
       <span>© 2026 STDI</span>
     </footer>
   );
