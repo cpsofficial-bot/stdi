@@ -114,13 +114,13 @@ function SearchableDropdown({
             width: "100%",
             padding: "0.68rem 4.25rem 0.68rem 0.95rem",
             borderRadius: "12px",
-            border: isOpen ? "1px solid #043b3b" : "1px solid #cbd5e1",
+            border: isOpen ? "1px solid #5a2d0c" : "1px solid #cbd5e1",
             backgroundColor: "#f8fafc",
             color: "#0f172a",
             fontSize: "0.9rem",
             fontWeight: value !== "Semua" && !isOpen ? 600 : 400,
             outline: "none",
-            boxShadow: isOpen ? "0 0 0 3px rgba(4, 59, 59, 0.08)" : "none",
+            boxShadow: isOpen ? "0 0 0 3px rgba(90, 45, 12, 0.1)" : "none",
           }}
         />
 
@@ -221,8 +221,8 @@ function SearchableDropdown({
               padding: "0.55rem 0.75rem",
               borderRadius: "10px",
               border: "none",
-              backgroundColor: value === "Semua" ? "#e6f2f1" : "transparent",
-              color: value === "Semua" ? "#043b3b" : "#0f172a",
+              backgroundColor: value === "Semua" ? "#fff1d6" : "transparent",
+              color: value === "Semua" ? "#5a2d0c" : "#0f172a",
               fontWeight: value === "Semua" ? 700 : 500,
               fontSize: "0.86rem",
               textAlign: "left",
@@ -278,8 +278,8 @@ function SearchableDropdown({
                     padding: "0.55rem 0.75rem",
                     borderRadius: "10px",
                     border: "none",
-                    backgroundColor: isSelected ? "#e6f2f1" : "transparent",
-                    color: isSelected ? "#043b3b" : "#1e293b",
+                    backgroundColor: isSelected ? "#fff1d6" : "transparent",
+                    color: isSelected ? "#5a2d0c" : "#1e293b",
                     fontWeight: isSelected ? 700 : 500,
                     fontSize: "0.86rem",
                     textAlign: "left",
@@ -293,7 +293,7 @@ function SearchableDropdown({
                       fontWeight: 700,
                       padding: "0.1rem 0.45rem",
                       borderRadius: "9999px",
-                      backgroundColor: isSelected ? "#043b3b" : "#f1f5f9",
+                      backgroundColor: isSelected ? "#5a2d0c" : "#f1f5f9",
                       color: isSelected ? "#ffffff" : "#475569",
                       flexShrink: 0,
                     }}
@@ -489,7 +489,7 @@ export default function ViharaPage() {
             style={{
               padding: "1rem 1.2rem",
               borderRadius: "14px",
-              border: "1px solid rgba(4, 59, 59, 0.12)",
+              border: "1px solid rgba(90, 45, 12, 0.14)",
               background: "rgba(255, 255, 255, 0.85)",
             }}
           >
@@ -512,7 +512,7 @@ export default function ViharaPage() {
               style={{
                 fontSize: "1.65rem",
                 fontWeight: 700,
-                color: "#043b3b",
+                color: "#5a2d0c",
                 marginTop: "0.25rem",
               }}
             >
@@ -524,7 +524,7 @@ export default function ViharaPage() {
             style={{
               padding: "1rem 1.2rem",
               borderRadius: "14px",
-              border: "1px solid rgba(4, 59, 59, 0.12)",
+              border: "1px solid rgba(90, 45, 12, 0.14)",
               background: "rgba(255, 255, 255, 0.85)",
             }}
           >
@@ -547,7 +547,7 @@ export default function ViharaPage() {
               style={{
                 fontSize: "1.65rem",
                 fontWeight: 700,
-                color: "#043b3b",
+                color: "#5a2d0c",
                 marginTop: "0.25rem",
               }}
             >
@@ -559,7 +559,7 @@ export default function ViharaPage() {
             style={{
               padding: "1rem 1.2rem",
               borderRadius: "14px",
-              border: "1px solid rgba(4, 59, 59, 0.12)",
+              border: "1px solid rgba(90, 45, 12, 0.14)",
               background: "rgba(255, 255, 255, 0.85)",
             }}
           >
@@ -582,7 +582,7 @@ export default function ViharaPage() {
               style={{
                 fontSize: "1.65rem",
                 fontWeight: 700,
-                color: "#043b3b",
+                color: "#5a2d0c",
                 marginTop: "0.25rem",
               }}
             >
@@ -607,7 +607,7 @@ export default function ViharaPage() {
             borderRadius: "20px",
             border: "1px solid rgba(15, 23, 42, 0.08)",
             background: "#ffffff",
-            boxShadow: "0 10px 30px rgba(4, 59, 59, 0.04)",
+            boxShadow: "0 10px 30px rgba(90, 45, 12, 0.05)",
             marginBottom: "2.25rem",
             display: "flex",
             flexDirection: "column",
@@ -708,7 +708,7 @@ export default function ViharaPage() {
                 }}
               >
                 Menampilkan{" "}
-                <strong style={{ color: "#043b3b" }}>
+                <strong style={{ color: "#5a2d0c" }}>
                   {totalFiltered === 0
                     ? 0
                     : `${startIndex + 1}–${Math.min(
@@ -717,7 +717,7 @@ export default function ViharaPage() {
                       )}`}
                 </strong>{" "}
                 dari{" "}
-                <strong style={{ color: "#043b3b" }}>{totalFiltered}</strong>{" "}
+                <strong style={{ color: "#5a2d0c" }}>{totalFiltered}</strong>{" "}
                 vihara
                 {totalPages > 1 && ` · Hal. ${safePage}/${totalPages}`}
               </span>
@@ -784,8 +784,8 @@ export default function ViharaPage() {
               style={{
                 padding: "0.6rem 1.25rem",
                 borderRadius: "9999px",
-                border: "1px solid #043b3b",
-                background: "#043b3b",
+                border: "1px solid #5a2d0c",
+                background: "#5a2d0c",
                 color: "#ffffff",
                 fontWeight: 600,
                 fontSize: "0.88rem",
@@ -854,8 +854,8 @@ export default function ViharaPage() {
                             borderRadius: "9999px",
                             fontSize: "0.75rem",
                             fontWeight: 700,
-                            backgroundColor: "#e6f2f1",
-                            color: "#043b3b",
+                            backgroundColor: "#fff1d6",
+                            color: "#5a2d0c",
                           }}
                         >
                           <MapPin size={12} />
@@ -1016,7 +1016,7 @@ export default function ViharaPage() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   style={{
-                                    color: "#043b3b",
+                                    color: "#5a2d0c",
                                     fontWeight: 600,
                                     textDecoration: "underline",
                                   }}
@@ -1089,9 +1089,9 @@ export default function ViharaPage() {
                           padding: "0 0.65rem",
                           borderRadius: "9999px",
                           border: isCurrent
-                            ? "1px solid #043b3b"
+                            ? "1px solid #5a2d0c"
                             : "1px solid #e2e8f0",
-                          backgroundColor: isCurrent ? "#043b3b" : "#ffffff",
+                          backgroundColor: isCurrent ? "#5a2d0c" : "#ffffff",
                           color: isCurrent ? "#ffffff" : "#1e293b",
                           fontSize: "0.86rem",
                           fontWeight: isCurrent ? 700 : 500,

@@ -137,10 +137,10 @@ export function SanghaDirectory({ items }: SanghaDirectoryProps) {
                 padding: "0.5rem 1.5rem",
                 borderRadius: "9999px",
                 border: isActive
-                  ? "1px solid #043b3b"
-                  : "1px solid #e2e8f0",
-                backgroundColor: isActive ? "#043b3b" : "#ffffff",
-                color: isActive ? "#ffffff" : "#1e3a5f",
+                  ? "1px solid #5a2d0c"
+                  : "1px solid #e6d4be",
+                backgroundColor: isActive ? "#5a2d0c" : "#ffffff",
+                color: isActive ? "#fffaf0" : "#5a2d0c",
                 fontWeight: 700,
                 fontSize: "0.95rem",
                 lineHeight: 1.2,
@@ -162,9 +162,9 @@ export function SanghaDirectory({ items }: SanghaDirectoryProps) {
                     fontSize: "0.8rem",
                     fontWeight: 700,
                     backgroundColor: isActive
-                      ? "rgba(255, 255, 255, 0.18)"
-                      : "#eef2f6",
-                    color: isActive ? "#ffffff" : "#334155",
+                      ? "rgba(255, 245, 224, 0.2)"
+                      : "#f6ebdb",
+                    color: isActive ? "#fffaf0" : "#6b4324",
                   }}
                 >
                   {count}

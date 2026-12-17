@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -441,10 +441,37 @@ export function IndonesiaViharaMap({
   );
 
   const [selectedId, setSelectedId] = useState<string | null>("jateng");
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({
+    rx: 20,
+    ry: -2,
+  });
+
+  const handleMapMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: 20 - ny * 6,
+      ry: -2 + nx * 7,
+    });
+  };
+
+  const handleMapMouseLeave = () => {
+    setTilt({ rx: 20, ry: -2 });
+  };
 
   const activeRegion = useMemo(
     () => regionGroups.find((r) => r.id === selectedId) ?? null,
     [regionGroups, selectedId]
+  );
+
+  const islandPaths = useMemo(
+    () =>
+      ISLAND_POLYGONS.map((island) => ({
+        name: island.name,
+        d: toPath(island.coords),
+      })),
+    []
   );
 
   return (
@@ -507,103 +534,261 @@ export function IndonesiaViharaMap({
           </div>
         </div>
 
-        {/* Interactive Map Canvas + Floating Detail Pop-up */}
+        {/* Interactive Semi-3D Map Canvas + Floating Detail Pop-up */}
         <div className="map-canvas-grid">
-          <div className="map-svg-wrap">
-            <svg
-              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-              className="indonesia-svg"
-              role="img"
-              aria-label="Peta Indonesia menampilkan titik persebaran vihara STDI"
-            >
-              <defs>
-                <radialGradient id="mapGlow" cx="50%" cy="50%" r="55%">
-                  <stop offset="0%" stopColor="#F5B316" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#4B2208" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id="islandFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#9A531E" />
-                  <stop offset="100%" stopColor="#72360D" />
-                </linearGradient>
-              </defs>
+          <div
+            className="map-svg-wrap"
+            onMouseMove={handleMapMouseMove}
+            onMouseLeave={handleMapMouseLeave}
+          >
+            <div className="map-3d-viewport">
+              <div
+                className="map-3d-plane"
+                style={{
+                  transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+                }}
+              >
+                <svg
+                  viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+                  className="indonesia-svg"
+                  role="img"
+                  aria-label="Peta semi-3D Indonesia menampilkan titik persebaran vihara STDI"
+                >
+                  <defs>
+                    <radialGradient id="mapGlow" cx="50%" cy="48%" r="58%">
+                      <stop offset="0%" stopColor="#F5B316" stopOpacity="0.2" />
+                      <stop offset="65%" stopColor="#A64B12" stopOpacity="0.06" />
+                      <stop offset="100%" stopColor="#3C1A06" stopOpacity="0" />
+                    </radialGradient>
 
-              <rect width={VIEW_W} height={VIEW_H} fill="url(#mapGlow)" />
-
-              {/* Subtle Equator guide line */}
-              <line
-                x1={PAD_X}
-                y1={project(0, LON_MIN)[1]}
-                x2={VIEW_W - PAD_X}
-                y2={project(0, LON_MAX)[1]}
-                stroke="rgba(247, 195, 72, 0.16)"
-                strokeDasharray="5 7"
-                strokeWidth="1"
-              />
-
-              {/* Indonesian Archipelago */}
-              <g className="map-islands">
-                {ISLAND_POLYGONS.map((island) => (
-                  <path
-                    key={island.name}
-                    d={toPath(island.coords)}
-                    fill="url(#islandFill)"
-                    stroke="#F4C15D"
-                    strokeOpacity="0.45"
-                    strokeWidth="1.2"
-                    strokeLinejoin="round"
-                  />
-                ))}
-              </g>
-
-              {/* Interactive Vihara Cluster Pins */}
-              <g className="map-pins">
-                {domesticRegions.map((region) => {
-                  const isActive = region.id === selectedId;
-                  const radius =
-                    region.count >= 10 ? 15 : region.count >= 3 ? 12.5 : 10;
-
-                  return (
-                    <g
-                      key={region.id}
-                      transform={`translate(${region.x}, ${region.y})`}
-                      className={`map-pin ${isActive ? "is-active" : ""}`}
-                      onClick={() => setSelectedId(region.id)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`${region.label}: ${region.count} vihara`}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setSelectedId(region.id);
-                        }
-                      }}
+                    <linearGradient
+                      id="islandTopGrad"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="100%"
                     >
-                      <circle
-                        r={radius + 8}
-                        className="map-pin-pulse"
-                        fill={isActive ? "#FCD34D" : "#F08C24"}
+                      <stop offset="0%" stopColor="#C97324" />
+                      <stop offset="48%" stopColor="#9A4A14" />
+                      <stop offset="100%" stopColor="#6D2F09" />
+                    </linearGradient>
+
+                    <linearGradient
+                      id="islandEdgeGrad"
+                      x1="0%"
+                      y1="0%"
+                      x2="0%"
+                      y2="100%"
+                    >
+                      <stop offset="0%" stopColor="#4A1E05" />
+                      <stop offset="100%" stopColor="#260E02" />
+                    </linearGradient>
+
+                    <radialGradient id="pinOrbDefault" cx="35%" cy="28%" r="70%">
+                      <stop offset="0%" stopColor="#FFE79E" />
+                      <stop offset="45%" stopColor="#F5931E" />
+                      <stop offset="100%" stopColor="#C44D08" />
+                    </radialGradient>
+
+                    <radialGradient id="pinOrbActive" cx="35%" cy="28%" r="70%">
+                      <stop offset="0%" stopColor="#FFFDF2" />
+                      <stop offset="45%" stopColor="#FCD34D" />
+                      <stop offset="100%" stopColor="#E67712" />
+                    </radialGradient>
+
+                    <filter
+                      id="islandSoftShadow"
+                      x="-12%"
+                      y="-12%"
+                      width="124%"
+                      height="135%"
+                    >
+                      <feGaussianBlur in="SourceAlpha" stdDeviation="6.5" />
+                      <feOffset dx="0" dy="14" result="offsetblur" />
+                      <feComponentTransfer>
+                        <feFuncA type="linear" slope="0.48" />
+                      </feComponentTransfer>
+                      <feMerge>
+                        <feMergeNode />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+
+                    <filter
+                      id="pinSoftGlow"
+                      x="-50%"
+                      y="-50%"
+                      width="200%"
+                      height="200%"
+                    >
+                      <feGaussianBlur stdDeviation="3.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  <rect width={VIEW_W} height={VIEW_H} fill="url(#mapGlow)" />
+
+                  {/* Subtle topographic ocean grid */}
+                  <line
+                    x1={PAD_X}
+                    y1={project(0, LON_MIN)[1]}
+                    x2={VIEW_W - PAD_X}
+                    y2={project(0, LON_MAX)[1]}
+                    stroke="rgba(252, 211, 77, 0.16)"
+                    strokeDasharray="6 8"
+                    strokeWidth="1"
+                  />
+
+                  {/* Layer 1: Soft ambient ocean shadow */}
+                  <g
+                    transform="translate(0, 12)"
+                    opacity="0.45"
+                    filter="url(#islandSoftShadow)"
+                  >
+                    {islandPaths.map((island) => (
+                      <path
+                        key={`shadow-${island.name}`}
+                        d={island.d}
+                        fill="#1D0A01"
                       />
-                      <circle
-                        r={radius}
-                        fill={isActive ? "#FCD34D" : "#EF7F1A"}
-                        stroke="#FFF9EE"
-                        strokeWidth={isActive ? 2.6 : 1.8}
+                    ))}
+                  </g>
+
+                  {/* Layer 2: 3D Extruded Island Thickness (bottom & mid bevels) */}
+                  <g transform="translate(0, 8)">
+                    {islandPaths.map((island) => (
+                      <path
+                        key={`extrude-deep-${island.name}`}
+                        d={island.d}
+                        fill="#2A1002"
+                        stroke="#2A1002"
+                        strokeWidth="1.5"
+                        strokeLinejoin="round"
                       />
-                      <text
-                        y="1"
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fill={isActive ? "#3A1905" : "#FFFDF8"}
-                        fontSize={region.count >= 10 ? "10.5" : "9.5"}
-                        fontWeight="800"
-                      >
-                        {region.count}
-                      </text>
-                    </g>
-                  );
-                })}
-              </g>
-            </svg>
+                    ))}
+                  </g>
+                  <g transform="translate(0, 4.5)">
+                    {islandPaths.map((island) => (
+                      <path
+                        key={`extrude-mid-${island.name}`}
+                        d={island.d}
+                        fill="url(#islandEdgeGrad)"
+                        stroke="#572608"
+                        strokeOpacity="0.6"
+                        strokeWidth="1"
+                        strokeLinejoin="round"
+                      />
+                    ))}
+                  </g>
+
+                  {/* Layer 3: Raised Illuminated Top Surface */}
+                  <g className="map-islands">
+                    {islandPaths.map((island) => (
+                      <path
+                        key={`top-${island.name}`}
+                        d={island.d}
+                        fill="url(#islandTopGrad)"
+                        stroke="#FDE08D"
+                        strokeOpacity="0.62"
+                        strokeWidth="1.25"
+                        strokeLinejoin="round"
+                      />
+                    ))}
+                  </g>
+
+                  {/* Layer 4: Semi-3D Floating Vihara Pins */}
+                  <g className="map-pins">
+                    {domesticRegions.map((region, idx) => {
+                      const isActive = region.id === selectedId;
+                      const radius =
+                        region.count >= 10 ? 15 : region.count >= 3 ? 12.5 : 10.5;
+                      const floatDelay = `${(idx % 6) * 0.45}s`;
+
+                      return (
+                        <g
+                          key={region.id}
+                          transform={`translate(${region.x}, ${region.y})`}
+                          className={`map-pin ${isActive ? "is-active" : ""}`}
+                          onClick={() => setSelectedId(region.id)}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${region.label}: ${region.count} vihara`}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedId(region.id);
+                            }
+                          }}
+                        >
+                          {/* Soft ripple ring on island surface */}
+                          <ellipse
+                            cx="0"
+                            cy="3"
+                            rx={radius + 6}
+                            ry={(radius + 6) * 0.55}
+                            className="map-pin-pulse"
+                            style={{ animationDelay: floatDelay }}
+                            fill={isActive ? "#FCD34D" : "#F59E0B"}
+                          />
+                          {/* Soft ground shadow beneath floating pin */}
+                          <ellipse
+                            cx="0"
+                            cy="4"
+                            rx={radius * 0.72}
+                            ry={radius * 0.36}
+                            fill="rgba(26, 10, 2, 0.52)"
+                          />
+
+                          {/* Floating 3D Pin Head + Stem */}
+                          <g
+                            className="map-pin-float"
+                            style={{ animationDelay: floatDelay }}
+                          >
+                            <line
+                              x1="0"
+                              y1="3"
+                              x2="0"
+                              y2={isActive ? -14 : -10}
+                              stroke={isActive ? "#FFF7D6" : "#FCD34D"}
+                              strokeWidth={isActive ? 2.2 : 1.6}
+                              strokeLinecap="round"
+                            />
+                            <g
+                              transform={`translate(0, ${isActive ? -16 : -11})`}
+                              filter={isActive ? "url(#pinSoftGlow)" : undefined}
+                            >
+                              <circle
+                                r={radius}
+                                fill={
+                                  isActive
+                                    ? "url(#pinOrbActive)"
+                                    : "url(#pinOrbDefault)"
+                                }
+                                stroke="#FFFBF0"
+                                strokeWidth={isActive ? 2.4 : 1.6}
+                              />
+                              <text
+                                y="0.5"
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fill={isActive ? "#3A1905" : "#FFFDF8"}
+                                fontSize={region.count >= 10 ? "10.5" : "9.5"}
+                                fontWeight="800"
+                              >
+                                {region.count}
+                              </text>
+                            </g>
+                          </g>
+                        </g>
+                      );
+                    })}
+                  </g>
+                </svg>
+              </div>
+            </div>
 
             {/* Quick-select region pills for effortless mobile & desktop tapping */}
             <div className="map-quick-pills" aria-label="Pilih wilayah">
@@ -638,7 +823,11 @@ export function IndonesiaViharaMap({
           </div>
 
           {/* Floating / Side Pop-up Card for Active Region */}
-          <aside className="map-popup-card" aria-live="polite">
+          <aside
+            key={activeRegion?.id ?? "empty"}
+            className="map-popup-card"
+            aria-live="polite"
+          >
             {activeRegion ? (
               <>
                 <div className="map-popup-top">
