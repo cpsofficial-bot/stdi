@@ -386,30 +386,7 @@ export function IndonesiaViharaMap({
 
         const map = new maplibregl.Map({
           container: mapContainerRef.current,
-          style: {
-            version: 8,
-            sources: {
-              "carto-voyager": {
-                type: "raster",
-                tiles: [
-                  "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-                  "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-                  "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-                ],
-                tileSize: 256,
-                attribution: "© OpenStreetMap · © CARTO",
-              },
-            },
-            layers: [
-              {
-                id: "carto-voyager-layer",
-                type: "raster",
-                source: "carto-voyager",
-                minzoom: 0,
-                maxzoom: 19,
-              },
-            ],
-          },
+          style: "https://tiles.openfreemap.org/styles/liberty",
           center: INDONESIA_VIEW.center,
           zoom: INDONESIA_VIEW.zoom,
           pitch: INDONESIA_VIEW.pitch,
