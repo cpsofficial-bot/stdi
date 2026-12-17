@@ -2682,6 +2682,20 @@ a.map-stat-card:hover {
   }
 }
 
+/* Sangha Detail Portrait — Full-height aligned with Domisili card */
+.sangha-detail-portrait {
+  display: block !important;
+}
+.sangha-detail-portrait .portrait-image {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 20px !important;
+}
+
 @keyframes mapPinPulse {
   0% {
     transform: scale(0.75);

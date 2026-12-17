@@ -134,55 +134,55 @@ export default async function SanghaDetailPage({
         </header>
 
         <div
+          className="sangha-detail-grid"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
             gap: "2rem",
-            alignItems: "start",
+            alignItems: "stretch",
           }}
         >
           {/* Left Column */}
           <aside
+            className="sangha-detail-aside"
             style={{
               display: "flex",
               flexDirection: "column",
               gap: "1.25rem",
+              height: "100%",
             }}
           >
             <div
-              className={`monk-portrait portrait-${portraitIndex}`}
+              className={`monk-portrait portrait-${portraitIndex} sangha-detail-portrait`}
               style={{
-                borderRadius: "16px",
-                minHeight: "320px",
+                borderRadius: "20px",
+                flex: 1,
+                height: "auto",
+                minHeight: "500px",
                 position: "relative",
                 overflow: "hidden",
               }}
             >
-              {/* <div className="portrait-halo" /> */}
-                <PortraitMedia
-                  image={person.image}
-                  alt={`Portrait of ${displayName}`}
-                  initials={initials}
-                />
-              {/* <span style={{ fontSize: "2.25rem", fontWeight: 600 }}>
-                {initials}
-              </span>
-              <div className="portrait-label">SANGHA · BODHI KARUNA</div> */}
+              <PortraitMedia
+                image={person.image}
+                alt={`Portrait of ${displayName}`}
+                initials={initials}
+              />
             </div>
 
             <div
               style={{
                 padding: "1rem 1.25rem",
-                borderRadius: "12px",
-                border: "1px solid rgba(15, 23, 42, 0.08)",
-                background: "rgba(255, 255, 255, 0.72)",
+                borderRadius: "14px",
+                border: "1px solid rgba(90, 45, 12, 0.1)",
+                background: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 gap: "0.65rem",
                 fontSize: "0.875rem",
               }}
             >
-              <Sparkles size={16} style={{ flexShrink: 0 }} />
+              <Sparkles size={16} style={{ flexShrink: 0, color: "#d96d12" }} />
               <span>
                 Ditahbiskan{" "}
                 <strong>{formatValue(person.upasampada.tanggalPenahbisan)}</strong>
@@ -351,31 +351,31 @@ export default async function SanghaDetailPage({
                 <span>{hasDomisili ? person.domisili : "—"}</span>
               </p>
             </section>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                paddingTop: "0.5rem",
-              }}
-            >
-              <Link
-                href="/sangha"
-                className="text-link"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  fontSize: "0.9rem",
-                  fontWeight: 500,
-                }}
-              >
-                <span>Lihat pembimbing lainnya</span>
-                <ArrowRight size={15} />
-              </Link>
-            </div>
           </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            paddingTop: "1.5rem",
+          }}
+        >
+          <Link
+            href="/sangha"
+            className="text-link"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              fontSize: "0.9rem",
+              fontWeight: 600,
+            }}
+          >
+            <span>Lihat pembimbing lainnya</span>
+            <ArrowRight size={15} />
+          </Link>
         </div>
       </article>
 
