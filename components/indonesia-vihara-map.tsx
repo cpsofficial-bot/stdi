@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Building2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Globe2,
   HeartHandshake,
   MapPin,
@@ -35,17 +38,32 @@ interface RegionDef {
   id: string;
   label: string;
   subtitle: string;
+  islandGroup:
+    | "Sumatera"
+    | "Jawa"
+    | "Bali & Nusa Tenggara"
+    | "Sulawesi & Papua"
+    | "Internasional";
   lat: number;
   lon: number;
   cities: string[];
   isInternational?: boolean;
 }
 
+const ISLAND_GROUP_ORDER: RegionDef["islandGroup"][] = [
+  "Sumatera",
+  "Jawa",
+  "Bali & Nusa Tenggara",
+  "Sulawesi & Papua",
+  "Internasional",
+];
+
 const REGIONS: RegionDef[] = [
   {
     id: "sumut",
     label: "Sumatera Utara",
     subtitle: "Medan & Deli Serdang",
+    islandGroup: "Sumatera",
     lat: 3.59,
     lon: 98.67,
     cities: ["Medan", "Deli Serdang"],
@@ -54,6 +72,7 @@ const REGIONS: RegionDef[] = [
     id: "riau",
     label: "Riau",
     subtitle: "Pekanbaru",
+    islandGroup: "Sumatera",
     lat: 0.51,
     lon: 101.45,
     cities: ["Pekanbaru", "Riau"],
@@ -62,6 +81,7 @@ const REGIONS: RegionDef[] = [
     id: "jambi",
     label: "Jambi",
     subtitle: "Kota Jambi",
+    islandGroup: "Sumatera",
     lat: -1.61,
     lon: 103.61,
     cities: ["Jambi"],
@@ -70,6 +90,7 @@ const REGIONS: RegionDef[] = [
     id: "bangka",
     label: "Bangka",
     subtitle: "Pangkalpinang",
+    islandGroup: "Sumatera",
     lat: -2.13,
     lon: 106.11,
     cities: ["Bangka"],
@@ -78,6 +99,7 @@ const REGIONS: RegionDef[] = [
     id: "belitung",
     label: "Belitung",
     subtitle: "Tanjungpandan",
+    islandGroup: "Sumatera",
     lat: -2.74,
     lon: 107.64,
     cities: ["Belitung"],
@@ -86,6 +108,7 @@ const REGIONS: RegionDef[] = [
     id: "banten",
     label: "Tangerang & Banten",
     subtitle: "Tangerang, Sewan & Sodong",
+    islandGroup: "Jawa",
     lat: -6.12,
     lon: 106.15,
     cities: ["Tangerang", "Sewan", "Sodong"],
@@ -94,6 +117,7 @@ const REGIONS: RegionDef[] = [
     id: "jabodetabek",
     label: "Jakarta, Bogor & Bekasi",
     subtitle: "DKI Jakarta & Sekitarnya",
+    islandGroup: "Jawa",
     lat: -6.32,
     lon: 107.02,
     cities: ["Jakarta", "Bekasi", "Bogor"],
@@ -102,6 +126,7 @@ const REGIONS: RegionDef[] = [
     id: "jabar",
     label: "Bandung & Purwakarta",
     subtitle: "Jawa Barat",
+    islandGroup: "Jawa",
     lat: -6.92,
     lon: 107.82,
     cities: ["Bandung", "Puwakarta", "Purwakarta"],
@@ -110,6 +135,7 @@ const REGIONS: RegionDef[] = [
     id: "jateng",
     label: "Jawa Tengah",
     subtitle: "Temanggung, Magelang, Semarang & Jepara",
+    islandGroup: "Jawa",
     lat: -7.22,
     lon: 110.32,
     cities: ["Temanggung", "Magelang", "Semarang", "Jepara"],
@@ -118,6 +144,7 @@ const REGIONS: RegionDef[] = [
     id: "banyuwangi",
     label: "Jawa Timur",
     subtitle: "Banyuwangi",
+    islandGroup: "Jawa",
     lat: -8.22,
     lon: 114.25,
     cities: ["Banyuwangi"],
@@ -126,6 +153,7 @@ const REGIONS: RegionDef[] = [
     id: "bali",
     label: "Bali",
     subtitle: "Badung, Bali",
+    islandGroup: "Bali & Nusa Tenggara",
     lat: -8.62,
     lon: 115.22,
     cities: ["Bali"],
@@ -134,6 +162,7 @@ const REGIONS: RegionDef[] = [
     id: "lombok",
     label: "Nusa Tenggara Barat",
     subtitle: "Lombok Utara",
+    islandGroup: "Bali & Nusa Tenggara",
     lat: -8.52,
     lon: 116.35,
     cities: ["Lombok"],
@@ -142,6 +171,7 @@ const REGIONS: RegionDef[] = [
     id: "sulut",
     label: "Sulawesi Utara",
     subtitle: "Manado",
+    islandGroup: "Sulawesi & Papua",
     lat: 1.48,
     lon: 124.84,
     cities: ["Manado"],
@@ -150,6 +180,7 @@ const REGIONS: RegionDef[] = [
     id: "papua",
     label: "Papua",
     subtitle: "Sentani, Jayapura",
+    islandGroup: "Sulawesi & Papua",
     lat: -2.56,
     lon: 140.52,
     cities: ["Papua"],
@@ -158,6 +189,7 @@ const REGIONS: RegionDef[] = [
     id: "india",
     label: "Bodhgaya, India",
     subtitle: "Vihara Binaan Internasional",
+    islandGroup: "Internasional",
     lat: 0,
     lon: 0,
     cities: ["India"],
@@ -441,10 +473,46 @@ export function IndonesiaViharaMap({
   );
 
   const [selectedId, setSelectedId] = useState<string | null>("jateng");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({
     rx: 20,
     ry: -2,
   });
+
+  useEffect(() => {
+    const handleOutside = (event: globalThis.MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const groupedDropdown = useMemo(
+    () =>
+      ISLAND_GROUP_ORDER.map((group) => ({
+        group,
+        regions: regionGroups.filter((r) => r.islandGroup === group),
+      })).filter((g) => g.regions.length > 0),
+    [regionGroups]
+  );
+
+  const activeIndex = useMemo(
+    () => regionGroups.findIndex((r) => r.id === selectedId),
+    [regionGroups, selectedId]
+  );
+
+  const stepRegion = (delta: number) => {
+    if (regionGroups.length === 0) return;
+    const base = activeIndex === -1 ? 0 : activeIndex;
+    const next = (base + delta + regionGroups.length) % regionGroups.length;
+    setSelectedId(regionGroups[next].id);
+  };
 
   const handleMapMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -790,35 +858,105 @@ export function IndonesiaViharaMap({
               </div>
             </div>
 
-            {/* Quick-select region pills for effortless mobile & desktop tapping */}
-            <div className="map-quick-pills" aria-label="Pilih wilayah">
-              {domesticRegions.map((region) => (
-                <button
-                  key={region.id}
-                  type="button"
-                  onClick={() => setSelectedId(region.id)}
-                  className={`map-region-pill ${
-                    region.id === selectedId ? "is-active" : ""
-                  }`}
-                >
-                  <span>{region.label}</span>
-                  <em>{region.count}</em>
-                </button>
-              ))}
-              {internationalRegions.map((region) => (
-                <button
-                  key={region.id}
-                  type="button"
-                  onClick={() => setSelectedId(region.id)}
-                  className={`map-region-pill is-intl ${
-                    region.id === selectedId ? "is-active" : ""
-                  }`}
-                >
-                  <Globe2 size={12} />
-                  <span>{region.label}</span>
-                  <em>{region.count}</em>
-                </button>
-              ))}
+            {/* Structured Region Selector Bar (Grouped Dropdown + Prev/Next) */}
+            <div className="map-selector-bar">
+              <div className="map-selector-label">
+                <MapPin size={14} />
+                <span>Wilayah Persebaran</span>
+              </div>
+
+              <div className="map-selector-controls">
+                <div className="map-dropdown-wrap" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    className={`map-dropdown-trigger ${
+                      dropdownOpen ? "is-open" : ""
+                    }`}
+                    aria-expanded={dropdownOpen}
+                    aria-haspopup="listbox"
+                    onClick={() => setDropdownOpen((o) => !o)}
+                  >
+                    <span className="map-dropdown-value">
+                      {activeRegion ? (
+                        <>
+                          {activeRegion.isInternational && <Globe2 size={14} />}
+                          <strong>{activeRegion.label}</strong>
+                          <small>{activeRegion.count} vihara</small>
+                        </>
+                      ) : (
+                        <strong>Pilih wilayah / kota...</strong>
+                      )}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`map-dropdown-chevron ${
+                        dropdownOpen ? "is-open" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {dropdownOpen && (
+                    <div
+                      className="map-dropdown-menu"
+                      role="listbox"
+                      aria-label="Daftar wilayah persebaran vihara STDI"
+                    >
+                      {groupedDropdown.map(({ group, regions }) => (
+                        <div key={group} className="map-dropdown-group">
+                          <div className="map-dropdown-group-title">
+                            {group}
+                          </div>
+                          {regions.map((region) => {
+                            const isSelected = region.id === selectedId;
+                            return (
+                              <button
+                                key={region.id}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                className={`map-dropdown-option ${
+                                  isSelected ? "is-selected" : ""
+                                }`}
+                                onClick={() => {
+                                  setSelectedId(region.id);
+                                  setDropdownOpen(false);
+                                }}
+                              >
+                                <span className="map-dropdown-opt-text">
+                                  <strong>{region.label}</strong>
+                                  <small>{region.subtitle}</small>
+                                </span>
+                                <span className="map-dropdown-opt-count">
+                                  {region.count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="map-step-buttons" aria-label="Navigasi wilayah">
+                  <button
+                    type="button"
+                    className="map-step-btn"
+                    aria-label="Wilayah sebelumnya"
+                    onClick={() => stepRegion(-1)}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="map-step-btn"
+                    aria-label="Wilayah berikutnya"
+                    onClick={() => stepRegion(1)}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 

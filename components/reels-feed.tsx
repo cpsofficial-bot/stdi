@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ExternalLink } from 'lucide-react'
 
 const reels = [
-  { id: 'DfYZUqZTGSn', title: 'Momen kebersamaan', caption: 'Cuplikan hangat dari komunitas Vihara Bodhi Karuna.' },
+  { id: 'DfYZUqZTGSn', title: 'Momen kebersamaan', caption: 'Cuplikan hangat dari komunitas Saṅgha Theravāda Dhammayut Indonesia (STDI).' },
   { id: 'DfV0bnazlmu', title: 'Belajar dan bertumbuh', caption: 'Berbagi langkah kecil dalam perjalanan Dhamma.' },
   { id: 'DfT3zgITTX_', title: 'Menjalani Dhamma', caption: 'Cerita dan inspirasi dari kegiatan vihara.' },
 ]

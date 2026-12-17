@@ -3,8 +3,8 @@ import { ReelsFeed } from '@/components/reels-feed'
 import { SiteHeader } from '@/components/site-chrome'
 
 export const metadata: Metadata = {
-  title: 'Reels Vihara Bodhi Karuna',
-  description: 'Kumpulan video singkat tentang kegiatan, kebersamaan, dan perjalanan Dhamma di Vihara Bodhi Karuna.',
+  title: 'Reels STDI',
+  description: 'Kumpulan video singkat tentang kegiatan, kebersamaan, dan perjalanan Dhamma bersama STDI.',
 }
 
 export default function ReelsPage() {
