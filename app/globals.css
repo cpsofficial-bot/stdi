@@ -2414,7 +2414,7 @@ a.map-stat-card:hover {
 /* Seamless Split Layout: Wide Map Left + Compact Sidebar Right */
 .map-split-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 410px;
   align-items: stretch;
   width: 100%;
 }
@@ -2458,15 +2458,18 @@ a.map-stat-card:hover {
   display: flex;
   flex-direction: column;
   height: 500px;
-  padding: 18px max(28px, calc((100vw - 1160px) / 2)) 18px 24px;
+  padding: 20px 32px 20px 26px;
   background: #fcf8f0;
   border-left: 1px solid #efe3d2;
+  min-width: 0;
 }
 .map-selector-compact {
+  display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
-  padding: 0 0 14px;
+  flex-shrink: 0;
+  padding: 0 0 16px;
   border-bottom: 1px solid #eadbc8;
 }
 .map-selector-top-row {
@@ -2486,7 +2489,16 @@ a.map-stat-card:hover {
 .map-side-panel .map-popup-card {
   flex: 1;
   min-height: 0;
-  padding: 16px 0 0;
+  padding: 18px 0 0;
+  overflow-y: auto;
+}
+.map-side-panel .map-popup-empty {
+  justify-content: flex-start;
+  height: auto;
+  gap: 12px;
+}
+.map-side-panel .map-popup-empty .map-popup-cta {
+  margin-top: 8px;
 }
 .map-popup-list-side {
   display: flex;
