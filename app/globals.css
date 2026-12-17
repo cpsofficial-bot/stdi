@@ -2582,6 +2582,110 @@ a.map-stat-card:hover {
   box-shadow: 0 0 10px #f8bc26;
 }
 
+/* Custom STDI Vertical Zoom Slider Control */
+.map-zoom-control {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-radius: 9999px;
+  background: rgba(58, 25, 5, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(252, 211, 77, 0.36);
+  box-shadow: 0 14px 32px rgba(43, 18, 4, 0.34);
+}
+.map-zoom-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(252, 211, 77, 0.25);
+  background: rgba(255, 249, 238, 0.1);
+  color: #fff8ea;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms ease;
+}
+.map-zoom-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f8bc26 0%, #ea7c16 100%);
+  color: #3a1905;
+  border-color: transparent;
+  transform: scale(1.08);
+}
+.map-zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.map-zoom-slider-track {
+  position: relative;
+  width: 6px;
+  height: 124px;
+  border-radius: 9999px;
+  background: rgba(255, 248, 230, 0.2);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-block: 4px;
+}
+.map-zoom-slider-fill {
+  width: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(to top, #ea7c16 0%, #fcd34d 100%);
+  pointer-events: none;
+}
+.map-zoom-range {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 124px;
+  height: 28px;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.map-zoom-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+.map-zoom-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 3px 10px rgba(43, 18, 4, 0.45);
+  transition: transform 160ms ease;
+}
+.map-zoom-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+.map-zoom-range::-moz-range-track {
+  height: 6px;
+  background: transparent;
+  border: none;
+}
+.map-zoom-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 3px 10px rgba(43, 18, 4, 0.45);
+}
+
 /* Custom MapLibre Cluster & Individual Vihara Pins */
 .ml-cluster-pin,
 .ml-vihara-pin {

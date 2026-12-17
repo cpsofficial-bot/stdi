@@ -12,6 +12,8 @@ import {
   Globe2,
   HeartHandshake,
   MapPin,
+  Minus,
+  Plus,
   RotateCcw,
   Sparkles,
   Users,
@@ -330,6 +332,29 @@ export function IndonesiaViharaMap({
   const [selectedViharaId, setSelectedViharaId] = useState<number | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState<number>(INDONESIA_VIEW.zoomDesktop);
+
+  const MIN_ZOOM = 2.5;
+  const MAX_ZOOM = 16;
+
+  const handleSliderZoom = (nextZoom: number) => {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+    setZoomLevel(clamped);
+    const map = mapInstanceRef.current;
+    if (map) {
+      map.jumpTo({ zoom: clamped });
+    }
+  };
+
+  const handleStepZoom = (delta: number) => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const target = Math.max(
+      MIN_ZOOM,
+      Math.min(MAX_ZOOM, map.getZoom() + delta)
+    );
+    map.easeTo({ zoom: target, duration: 320 });
+  };
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -421,17 +446,20 @@ export function IndonesiaViharaMap({
         });
 
         map.addControl(
-          new maplibregl.NavigationControl({ visualizePitch: true }),
-          "top-right"
-        );
-        map.addControl(
           new maplibregl.AttributionControl({ compact: true }),
           "bottom-right"
         );
 
+        map.on("zoom", () => {
+          if (!cancelled) {
+            setZoomLevel(Number(map.getZoom().toFixed(2)));
+          }
+        });
+
         map.on("load", () => {
           if (!cancelled) {
             mapInstanceRef.current = map;
+            setZoomLevel(Number(map.getZoom().toFixed(2)));
             setMapReady(true);
           }
         });
@@ -649,6 +677,58 @@ export function IndonesiaViharaMap({
                 ? `Peta Kota ${activeRegion.label} · ${activeRegion.count} Vihara`
                 : `Seluruh Indonesia · ${viharaList.length} Vihara`}
             </span>
+          </div>
+
+          {/* Custom STDI Vertical Zoom Slider Control */}
+          <div
+            className="map-zoom-control"
+            role="group"
+            aria-label="Kontrol zoom peta"
+          >
+            <button
+              type="button"
+              className="map-zoom-btn"
+              aria-label="Perbesar peta"
+              onClick={() => handleStepZoom(1)}
+              disabled={zoomLevel >= MAX_ZOOM}
+            >
+              <Plus size={15} />
+            </button>
+
+            <div className="map-zoom-slider-track">
+              <div
+                className="map-zoom-slider-fill"
+                style={{
+                  height: `${Math.max(
+                    0,
+                    Math.min(
+                      100,
+                      ((zoomLevel - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM)) * 100
+                    )
+                  ).toFixed(1)}%`,
+                }}
+              />
+              <input
+                type="range"
+                min={MIN_ZOOM}
+                max={MAX_ZOOM}
+                step={0.1}
+                value={zoomLevel}
+                onChange={(e) => handleSliderZoom(Number(e.target.value))}
+                aria-label="Geser untuk mengatur zoom peta"
+                className="map-zoom-range"
+              />
+            </div>
+
+            <button
+              type="button"
+              className="map-zoom-btn"
+              aria-label="Perkecil peta"
+              onClick={() => handleStepZoom(-1)}
+              disabled={zoomLevel <= MIN_ZOOM}
+            >
+              <Minus size={15} />
+            </button>
           </div>
         </div>
 
