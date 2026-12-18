@@ -6,11 +6,18 @@ import {
   CalendarDays,
   Clock3,
   MapPin,
+  MessageCircle,
   MoveRight,
   Play,
   Sparkles,
 } from "lucide-react";
-import { events, sangha, stddiStats, viharaList } from "@/lib/vihara-data";
+import {
+  events,
+  sangha,
+  stddiStats,
+  stdiContact,
+  viharaList,
+} from "@/lib/vihara-data";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { IndonesiaViharaMap } from "@/components/indonesia-vihara-map";
@@ -350,15 +357,31 @@ export default function Home() {
               <span>{viharaList.length} Vihara &amp; Cetiya di {cityCounts.size}+ wilayah Indonesia &amp; India</span>
             </div>
             <div className="visit-line">
+              <MessageCircle size={15} />
+              <a
+                href={stdiContact.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: "underline", fontWeight: 600 }}
+              >
+                {stdiContact.name}: {stdiContact.phoneDisplay}
+              </a>
+            </div>
+            <div className="visit-line">
               <Sparkles size={15} />
               <span>Terbuka untuk umat, keluarga, dan pemula</span>
             </div>
             <div className="visit-actions">
-              <Link href="/vihara" className="button-light">
-                Cari Vihara Terdekat <ArrowRight size={16} />
-              </Link>
-              <Link href="/agenda" className="button-outline-light">
-                Lihat Kalender Agenda
+              <a
+                href={stdiContact.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button-light"
+              >
+                <MessageCircle size={16} /> Hubungi WhatsApp STDI <ArrowRight size={16} />
+              </a>
+              <Link href="/vihara" className="button-outline-light">
+                Cari Vihara Terdekat
               </Link>
             </div>
           </Reveal>

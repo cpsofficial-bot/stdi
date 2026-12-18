@@ -4,6 +4,13 @@ export const stddiStats = {
   umatCountLabel: "15.000+",
 };
 
+export const stdiContact = {
+  name: "Call Center STDI",
+  phoneDisplay: "+62 822-7785-8188",
+  whatsappHref:
+    "https://wa.me/6282277858188?text=Namo%20Buddhaya%2C%20saya%20ingin%20bertanya%20mengenai%20STDI.",
+};
+
 export const events = [
   {
     slug: 'magha-puja-2027',

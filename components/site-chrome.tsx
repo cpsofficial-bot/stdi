@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle } from "lucide-react";
 import logostdi from "../assets/logo-stdi.png";
+import { stdiContact } from "@/lib/vihara-data";
 
 const navItems = [
   ['Beranda', '/'],
@@ -42,9 +43,15 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link href="/#kontak" className="header-cta">
-          Hubungi Kami <ArrowUpRight size={15} />
-        </Link>
+        <a
+          href={stdiContact.whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="header-cta"
+          aria-label={`Hubungi ${stdiContact.name} via WhatsApp ${stdiContact.phoneDisplay}`}
+        >
+          <MessageCircle size={15} /> Hubungi Kami <ArrowUpRight size={15} />
+        </a>
         <details className="mobile-nav">
           <summary aria-label="Buka navigasi">
             <Menu />
@@ -78,7 +85,24 @@ export function SiteFooter() {
         </span>
       </Link>
       <p>Sabbe sattā bhavantu sukhitattā — Semoga semua makhluk berbahagia.</p>
-      <span>© 2026 STDI</span>
+      <div style={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
+        <a
+          href={stdiContact.whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "12px",
+            fontWeight: 600,
+            color: "#5a2d0c",
+          }}
+        >
+          <MessageCircle size={14} /> {stdiContact.name}: {stdiContact.phoneDisplay}
+        </a>
+        <span>© 2026 STDI</span>
+      </div>
     </footer>
   );
 }
