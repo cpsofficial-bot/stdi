@@ -1,9 +1,7 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { events } from "@/lib/vihara-data";
 import { EventCalendar } from "@/components/event-calendar";
+import { BuddhistHolidaysSummary } from "@/components/buddhist-holidays-summary";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const metadata: Metadata = {
@@ -25,8 +23,9 @@ export default function AgendaPage() {
           <em>belajar, dan berbagi.</em>
         </h1>
         <p>
-          Temukan kegiatan yang sesuai untuk Anda. Setiap pertemuan terbuka bagi
-          umat, keluarga, dan siapa pun yang ingin mengenal Dhamma.
+          Temukan jadwal hari besar agama Buddha, Uposatha, dan kegiatan STDI
+          tahun 2027. Terbuka bagi umat, keluarga, dan siapa pun yang ingin
+          mengenal Dhamma.
         </p>
       </section>
       <section className="agenda-layout agenda-layout-full wrap">
@@ -34,54 +33,7 @@ export default function AgendaPage() {
           <EventCalendar events={events} />
         </div>
       </section>
-      <section className="agenda-list-section">
-        <div className="wrap">
-          <div className="section-heading">
-            <div>
-              <div className="section-index">
-                HARI BESAR BUDDHA <span>/</span> 2027
-              </div>
-              <h2>
-                Hari suci &amp; <em>peringatan utama.</em>
-              </h2>
-            </div>
-          </div>
-          <div className="agenda-list">
-            {events.map((event, index) => (
-              <Link
-                href={`/agenda/${event.slug}`}
-                className="agenda-row"
-                key={event.slug}
-              >
-                <div className="agenda-row-image">
-                  <Image src={event.image} alt="" fill sizes="180px" />
-                </div>
-                <div className="agenda-row-date">
-                  <span>{event.date.slice(-2)}</span>
-                  <small>
-                    {event.dateLabel.split(" ")[1].slice(0, 3).toUpperCase()}
-                  </small>
-                </div>
-                <div className="agenda-row-copy">
-                  <span>
-                    {event.category} · {event.dateLabel}
-                  </span>
-                  <h3>{event.title}</h3>
-                  <p>{event.excerpt}</p>
-                  <small>
-                    <MapPin size={12} /> {event.location}
-                  </small>
-                </div>
-                <span className="agenda-row-action">
-                  Baca detail <ArrowRight size={15} />
-                </span>
-                <span className="agenda-row-number">0{index + 1}</span>
-                <ArrowUpRight className="agenda-row-mobile-arrow" size={17} />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <BuddhistHolidaysSummary events={events} />
       <SiteFooter />
     </main>
   );
