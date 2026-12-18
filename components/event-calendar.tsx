@@ -71,10 +71,15 @@ export function EventCalendar({ events }: { events: EventItem[] }) {
   const days = useMemo(() => {
     const first = new Date(year, month, 1).getDay(); // 0 = Minggu
     const total = new Date(year, month + 1, 0).getDate();
-    return [
+    const cells = [
       ...Array(first).fill(null),
       ...Array.from({ length: total }, (_, i) => i + 1),
     ];
+    // Pad to 42 cells (6 full rows) so calendar height never jumps between months
+    while (cells.length < 42) {
+      cells.push(null);
+    }
+    return cells;
   }, [month, year]);
 
   const changeMonth = (delta: number) => {

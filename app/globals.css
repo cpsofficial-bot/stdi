@@ -3270,21 +3270,37 @@ a.map-stat-card:hover {
 }
 .cal-body-split {
   display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  gap: 32px;
-  align-items: start;
+  grid-template-columns: 1.32fr 0.92fr;
+  gap: 36px;
+  align-items: stretch;
+}
+.cal-body-split .calendar-grid {
+  gap: 6px 4px;
+  align-content: start;
 }
 .cal-body-split .calendar-upcoming {
   margin-top: 0;
   border-top: none;
   border-left: 1px solid #efe3d2;
   padding-left: 28px;
+  display: flex;
+  flex-direction: column;
+  height: 468px;
+  min-height: 468px;
 }
 .cal-body-split .upcoming-heading:first-child {
   padding-top: 4px;
+  flex-shrink: 0;
+}
+.calendar-2027 .weekday {
+  padding: 8px 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .calendar-2027 .calendar-cell {
-  height: 46px;
+  height: 66px;
 }
 
 @media (max-width: 900px) {
@@ -3296,10 +3312,21 @@ a.map-stat-card:hover {
     gap: 20px;
   }
   .cal-body-split .calendar-upcoming {
+    height: auto;
+    min-height: 0;
     border-left: none;
     border-top: 1px solid #efe3d2;
     padding-left: 0;
     padding-top: 14px;
+  }
+  .calendar-2027 .calendar-cell {
+    height: 48px;
+  }
+  .calendar-2027 .calendar-day {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+    border-radius: 11px;
   }
 }
 .cal-month-tab {
@@ -3369,12 +3396,16 @@ a.map-stat-card:hover {
   font-weight: 700;
 }
 .calendar-2027 .calendar-day {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  font-size: 12px;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: #3d1c06;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+.calendar-2027 a.calendar-day:hover {
+  transform: scale(1.06);
 }
 .calendar-2027 .calendar-day.is-sunday {
   color: #c82828;
@@ -3413,10 +3444,10 @@ a.map-stat-card:hover {
 }
 .calendar-day .uposatha-dot {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
 }
 .uposatha-dot.phase-purnama {
   background: #ffffff;
@@ -3434,7 +3465,13 @@ a.map-stat-card:hover {
 .cal-notes-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #dec6a7 transparent;
 }
 .cal-note-item {
   display: flex;
@@ -3498,9 +3535,10 @@ a.map-stat-card:hover {
 }
 
 .cal-uposatha-box {
-  margin-top: 14px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 14px;
   border-top: 1px solid #efe3d2;
+  flex-shrink: 0;
 }
 .cal-uposatha-chips {
   display: flex;
