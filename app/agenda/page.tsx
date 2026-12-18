@@ -45,7 +45,10 @@ export default function AgendaPage() {
           </p>
           <div className="agenda-aside-note">
             <CalendarDays size={17} />
-            <span>Kegiatan berlangsung di Cetiya Panna Sikkha</span>
+            <span>
+              Kalender Hari Suci Buddha, Uposatha Thailand (พ.ศ. 2570) &amp;
+              Libur Nasional 2027
+            </span>
           </div>
         </aside>
       </section>
@@ -54,10 +57,10 @@ export default function AgendaPage() {
           <div className="section-heading">
             <div>
               <div className="section-index">
-                JADWAL KEGIATAN <span>/</span> 2026
+                HARI BESAR BUDDHA <span>/</span> 2027
               </div>
               <h2>
-                Semua <em>pertemuan.</em>
+                Hari suci &amp; <em>peringatan utama.</em>
               </h2>
             </div>
           </div>

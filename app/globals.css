@@ -3246,6 +3246,254 @@ a.map-stat-card:hover {
   }
 }
 
+/* =========================================================
+   Kalender 2027 Enhancements (Buddhist Holidays, Uposatha,
+   Kathina Period, Libur Nasional & Cuti Bersama)
+   ========================================================= */
+
+.calendar-2027 {
+  border-radius: 22px;
+  border: 1px solid #eadbc8;
+  background: #fffdf8;
+  box-shadow: 0 12px 32px rgba(90, 45, 12, 0.05);
+}
+.cal-month-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.cal-month-tab {
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid #eadbc8;
+  background: #fcf8f0;
+  color: #6b4f3b;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.cal-month-tab:hover {
+  border-color: #d97a1e;
+  color: #3d1c06;
+}
+.cal-month-tab.is-active {
+  background: #5a2d0c;
+  border-color: #5a2d0c;
+  color: #fffaf0;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: #fcf7ee;
+  border: 1px solid #efe2cf;
+  font-size: 10.5px;
+  color: #6b4f3b;
+}
+.cal-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cal-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.cal-swatch.is-buddhist {
+  background: #f5b316;
+}
+.cal-swatch.is-kathina {
+  background: #fff9ec;
+  border-bottom: 3px solid #f5b316;
+  border-top: 1px solid #e7d2aa;
+  border-left: 1px solid #e7d2aa;
+  border-right: 1px solid #e7d2aa;
+}
+.cal-swatch.is-national {
+  background: #c82828;
+}
+.cal-swatch.is-cuti {
+  background: #fdecec;
+  border: 1.5px dashed #c82828;
+}
+
+.weekday.is-sunday {
+  color: #c82828;
+  font-weight: 700;
+}
+.calendar-2027 .calendar-day {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d1c06;
+}
+.calendar-2027 .calendar-day.is-sunday {
+  color: #c82828;
+}
+.calendar-2027 .calendar-day.is-buddhist {
+  background: linear-gradient(135deg, #f8bc26 0%, #eb8a1a 100%);
+  color: #321504;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(232, 119, 23, 0.28);
+}
+.calendar-2027 .calendar-day.is-national {
+  background: #fde8e8;
+  color: #b91c1c;
+  font-weight: 700;
+}
+.calendar-2027 .calendar-day.is-cuti {
+  background: #fff5f5;
+  color: #b91c1c;
+  border: 1.5px dashed #dc2626;
+}
+.calendar-2027 .calendar-day.is-kathina {
+  box-shadow: inset 0 -3px 0 #f5b316;
+}
+.calendar-2027 .calendar-day.is-buddhist.is-kathina {
+  box-shadow: 0 4px 10px rgba(232, 119, 23, 0.28), inset 0 -3px 0 #5a2d0c;
+}
+
+/* Moon Phase Dots for Thai Uposatha */
+.uposatha-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.4px solid #15803d;
+  flex-shrink: 0;
+}
+.calendar-day .uposatha-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+}
+.uposatha-dot.phase-purnama {
+  background: #ffffff;
+}
+.uposatha-dot.phase-bulan_mati {
+  background: #15803d;
+}
+.uposatha-dot.phase-bulan_muda {
+  background: linear-gradient(90deg, #ffffff 50%, #15803d 50%);
+}
+.uposatha-dot.phase-bulan_tua {
+  background: linear-gradient(90deg, #15803d 50%, #ffffff 50%);
+}
+
+.cal-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cal-note-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #fcf7ee;
+  border: 1px solid #f0e3cf;
+}
+.cal-note-item.is-link {
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.cal-note-item.is-link:hover {
+  background: #fff2d8;
+  border-color: #e6a85c;
+}
+.cal-note-item > svg {
+  margin-left: auto;
+  color: #b45309;
+  flex-shrink: 0;
+}
+.cal-note-date {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font: 16px/1 var(--font-serif), Georgia, serif;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.cal-note-date small {
+  font: 8px var(--font-sans), Arial, sans-serif;
+  letter-spacing: 0.08em;
+}
+.cal-note-date.is-buddhist {
+  background: linear-gradient(135deg, #f8bc26 0%, #eb8a1a 100%);
+  color: #321504;
+}
+.cal-note-date.is-national {
+  background: #fde8e8;
+  color: #b91c1c;
+}
+.cal-note-date.is-cuti {
+  background: #fff5f5;
+  color: #b91c1c;
+  border: 1px dashed #dc2626;
+}
+.cal-note-copy strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3d1c06;
+}
+.cal-note-copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: #7a5c47;
+}
+
+.cal-uposatha-box {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #efe3d2;
+}
+.cal-uposatha-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+.cal-uposatha-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #f2f9f4;
+  border: 1px solid #cce7d4;
+  font-size: 11px;
+  color: #166534;
+}
+.cal-uposatha-chip strong {
+  font-weight: 700;
+}
+.cal-uposatha-chip small {
+  color: #3f6b4f;
+  font-size: 10.5px;
+}
+.cal-source-note {
+  margin: 14px 0 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #8c725e;
+}
+
 @keyframes mapPinPulse {
   0% {
     transform: scale(0.75);
