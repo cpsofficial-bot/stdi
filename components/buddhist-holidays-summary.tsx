@@ -154,10 +154,21 @@ export function BuddhistHolidaysSummary({
           </div>
         </div>
 
+        {/* Count & Chronological Order Guide */}
+        <div className="holidays-count-bar">
+          <span>
+            Menampilkan <strong>{filtered.length}</strong> dari{" "}
+            <strong>{events.length}</strong> hari besar Buddha tahun 2027
+          </span>
+          <small>Diurutkan secara kronologis (Februari – November 2027)</small>
+        </div>
+
         {/* Scannable Summary Grid */}
         {filtered.length > 0 ? (
           <div className="holidays-grid">
             {filtered.map((event) => {
+              const orderNumber =
+                events.findIndex((item) => item.slug === event.slug) + 1;
               const parts = event.date.split("-");
               const monthIdx = Math.max(0, Number(parts[1]) - 1);
               const dayNum = parts[2] ?? "";
@@ -176,11 +187,23 @@ export function BuddhistHolidaysSummary({
                       <small>{monthShort}</small>
                     </div>
                     <div className="holiday-card-heading">
-                      <div className="holiday-card-tags">
-                        <span className="holiday-cat-tag">{event.category}</span>
-                        {isNational && (
-                          <span className="holiday-nat-tag">Libur Nasional</span>
-                        )}
+                      <div className="holiday-card-meta-row">
+                        <div className="holiday-card-tags">
+                          <span className="holiday-cat-tag">
+                            {event.category}
+                          </span>
+                          {isNational && (
+                            <span className="holiday-nat-tag">
+                              Libur Nasional
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className="holiday-order-badge"
+                          aria-label={`Urutan ke-${orderNumber}`}
+                        >
+                          {String(orderNumber).padStart(2, "0")}
+                        </span>
                       </div>
                       <h3>{event.title}</h3>
                       <span className="holiday-date-full">

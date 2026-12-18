@@ -3723,11 +3723,31 @@ a.map-stat-card:hover {
   color: #fffaf0;
 }
 
+.holidays-count-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e6d5be;
+  font-size: 13px;
+  color: #6b4f3b;
+}
+.holidays-count-bar strong {
+  color: #3d1c06;
+}
+.holidays-count-bar small {
+  font-size: 12px;
+  color: #8c6b54;
+}
+
 .holidays-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-  margin-top: 24px;
+  margin-top: 18px;
 }
 .holiday-summary-card {
   display: flex;
@@ -3776,12 +3796,35 @@ a.map-stat-card:hover {
 }
 .holiday-card-heading {
   min-width: 0;
+  flex: 1;
+}
+.holiday-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 .holiday-card-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 6px;
+}
+.holiday-order-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: #f5e6cf;
+  border: 1px solid #e6cfa9;
+  color: #5a2d0c;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 .holiday-cat-tag {
   font-size: 10px;
