@@ -36,7 +36,11 @@ const MONTH_SHORT_ID = [
   "DES",
 ];
 
-type CategoryFilter = "Semua" | "HARI BESAR BUDDHA" | "MASA KATHINA";
+type CategoryFilter =
+  | "Semua"
+  | "PROGRAM STDI"
+  | "HARI BESAR BUDDHA"
+  | "MASA KATHINA";
 
 export function BuddhistHolidaysSummary({
   events,
@@ -135,6 +139,7 @@ export function BuddhistHolidaysSummary({
             {(
               [
                 ["Semua", "Semua"],
+                ["PROGRAM STDI", "Program STDI"],
                 ["HARI BESAR BUDDHA", "Hari Suci Utama"],
                 ["MASA KATHINA", "Masa Kathina"],
               ] as const
@@ -158,9 +163,9 @@ export function BuddhistHolidaysSummary({
         <div className="holidays-count-bar">
           <span>
             Menampilkan <strong>{filtered.length}</strong> dari{" "}
-            <strong>{events.length}</strong> hari besar Buddha tahun 2027
+            <strong>{events.length}</strong> agenda &amp; hari besar Buddha
           </span>
-          <small>Diurutkan secara kronologis (Februari – November 2027)</small>
+          <small>Diurutkan secara kronologis (Desember 2026 – November 2027)</small>
         </div>
 
         {/* Scannable Summary Grid */}

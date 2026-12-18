@@ -11,7 +11,88 @@ export const stdiContact = {
     "https://wa.me/6282277858188?text=Namo%20Buddhaya%2C%20saya%20ingin%20bertanya%20mengenai%20STDI.",
 };
 
-export const events = [
+export interface EventItemData {
+  slug: string;
+  title: string;
+  category: string;
+  date: string;
+  dateLabel: string;
+  time: string;
+  location: string;
+  image: string;
+  isPoster?: boolean;
+  excerpt: string;
+  body: string;
+  mapsUrl?: string;
+  registrationUrl?: string;
+  activities?: string[];
+  requirements?: string[];
+  donation?: {
+    foundation: string;
+    bank: string;
+    accountNumber: string;
+    note: string;
+  };
+  contacts?: Array<{
+    label: string;
+    phone: string;
+    whatsappHref: string;
+  }>;
+}
+
+export const events: EventItemData[] = [
+  {
+    slug: 'pabbajja-samanera-atthasilani-xvi',
+    title: 'Pelatihan Pabbajjā Sāmaṇera dan Aṭṭhasīlanī ke-XVI',
+    category: 'PROGRAM STDI',
+    date: '2026-12-24',
+    dateLabel: '24 Desember 2026 – 2 Januari 2027',
+    time: '10 Hari · Vipassana Graha, Lembang',
+    location:
+      'Vipassana Graha, Jl. Kolonel Masturi No. 69, Sukajaya, Lembang, Kabupaten Bandung Barat, Jawa Barat',
+    image: '/images/events/pabbajja-xvi-2026.jpg',
+    isPoster: true,
+    excerpt:
+      'Saṅgha Theravāda Dhammayut Indonesia mengundang Anda untuk berbuat kebajikan dengan mengikuti Pabbajjā Sāmaṇera dan Aṭṭhasīlanī ke-XVI di Vipassana Graha, Lembang.',
+    body: 'Sukhī Hontu, Namo Buddhāya. Saṅgha Theravāda Dhammayut Indonesia mengundang Anda untuk berbuat kebajikan dengan mengikuti Pelatihan Pabbajjā Sāmaṇera dan Aṭṭhasīlanī ke-XVI yang diselenggarakan pada 24 Desember 2026 – 2 Januari 2027 di Vipassana Graha, Lembang, Kabupaten Bandung Barat. Semoga dengan jasa kebajikan yang dilakukan membawa kebahagiaan, kesehatan, dan kebijaksanaan Dhamma bagi kita semua.',
+    mapsUrl: 'https://maps.app.goo.gl/Ba5DVTLy9f8okZJj8',
+    registrationUrl: 'https://forms.gle/QvnxRyxvnn1P2uae6',
+    activities: [
+      'Meditasi pengembangan diri.',
+      'Pembelajaran Dhamma.',
+      'Melatih kemandirian dan kedisiplinan.',
+    ],
+    requirements: [
+      'Usia minimal 12 tahun dan maksimal 60 tahun.',
+      'Sehat jasmani dan rohani.',
+      'Wajib memiliki Surat Rekomendasi dari Cetiya / Vihara / Pusdiklat / Yayasan.',
+      'Wajib memiliki Surat Izin dari Orang Tua / Wali / Suami / Istri.',
+      'Diutamakan bagi yang belum pernah mengikuti program Pabbajjā.',
+    ],
+    donation: {
+      foundation: 'Yayasan Bandung Sucinno Indonesia',
+      bank: 'BCA',
+      accountNumber: '1378 999 111',
+      note: 'Cantumkan kode 12. Contoh: Rp. 200.012.-',
+    },
+    contacts: [
+      {
+        label: 'Call Center STDI',
+        phone: '0822 7785 8188',
+        whatsappHref: 'https://wa.me/6282277858188',
+      },
+      {
+        label: 'Call Center Vipassana Graha',
+        phone: '0812 2921 1879',
+        whatsappHref: 'https://wa.me/6281229211879',
+      },
+      {
+        label: 'Medkom Vipassana Graha',
+        phone: '0813 5616 9350',
+        whatsappHref: 'https://wa.me/6281356169350',
+      },
+    ],
+  },
   {
     slug: 'magha-puja-2027',
     title: 'Māgha Pūjā 2027',
