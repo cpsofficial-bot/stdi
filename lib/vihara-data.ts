@@ -101,7 +101,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Minggu, 21 Februari 2027',
     time: 'Hari Suci Purnama Māgha',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/magha-puja-2027.png',
     excerpt:
       'Memperingati empat peristiwa mulia berkumpulnya 1.250 Arahant dan pembabaran Ovāda Pāṭimokkha oleh Sang Buddha.',
     body: 'Hari Suci Māgha Pūjā jatuh pada hari purnama bulan Māgha (Minggu, 21 Februari 2027). Pada hari ini umat Buddha merenungkan inti ajaran Sang Buddha dalam Ovāda Pāṭimokkha: tidak melakukan segala bentuk kejahatan, senantiasa mengembangkan kebajikan, dan menyucikan batin.',
@@ -114,7 +114,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Kamis, 20 Mei 2027',
     time: 'Hari Suci Purnama Visākha · Libur Nasional',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/waisak-2027.png',
     excerpt:
       'Memperingati Tri Suci Waisak: kelahiran Pangeran Siddhattha, pencapaian Penerangan Sempurna, dan Mahāparinibbāna Sang Buddha.',
     body: 'Hari Raya Waisak 2571 BE (Visākha Pūjā) jatuh pada Kamis, 20 Mei 2027 (Libur Nasional, didahului Cuti Bersama Waisak pada 19 Mei 2027). Umat Buddha di berbagai vihara binaan STDI berkumpul untuk melaksanakan puja bakti, pradaksina, meditasi, serta praktik dana dan sila.',
@@ -127,7 +127,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Jumat, 28 Mei 2027',
     time: '8 Hari Setelah Purnama Waisak',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/atthami-puja-2027.png',
     excerpt:
       'Peringatan hari kremasi jasad suci Sang Buddha delapan hari setelah Mahāparinibbāna, momen perenungan ketidakkekalan (anicca).',
     body: 'Aṭṭhamī Pūjā diperingati pada hari ke-8 bulan tua di bulan Visākha (Jumat, 28 Mei 2027) untuk mengenang peristiwa kremasi tubuh fisik Sang Buddha di Kusinārā serta merenungkan sifat ketidakkekalan segala sesuatu yang berkondisi.',
@@ -140,7 +140,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Minggu, 18 Juli 2027',
     time: 'Hari Suci Purnama Āsāḷha',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/asalha-puja-2027.png',
     excerpt:
       'Memperingati khotbah pertama Sang Buddha (Dhammacakkappavattana Sutta) di Taman Rusa Isipatana serta terbentuknya Tiratana lengkap.',
     body: 'Hari Suci Āsāḷha Pūjā jatuh pada Minggu, 18 Juli 2027. Pada hari purnama ini Sang Buddha memutar Roda Dhamma untuk pertama kalinya kepada lima petapa, menandai lahirnya Saṅgha pertama sehingga Tiratana (Buddha, Dhamma, Saṅgha) hadir lengkap di dunia.',
@@ -153,7 +153,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Senin, 19 Juli 2027',
     time: 'Dimulainya Masa Vassa 3 Bulan',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/awal-vassa-2027.png',
     excerpt:
       'Dimulainya masa retret musim hujan selama tiga bulan bagi para Bhikkhu untuk memperdalam latihan meditasi dan pembelajaran Dhamma-Vinaya.',
     body: 'Awal Vassa (Khao Phansa) jatuh pada Senin, 19 Juli 2027, sehari setelah Āsāḷha Pūjā. Selama tiga bulan ke depan para Bhikkhu menetap di vihara untuk memperdalam praktik batin, dan umat berkesempatan mendukung melalui persembahan kebutuhan pokok serta memperkokoh latihan sila.',
@@ -166,7 +166,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Jumat, 15 Oktober 2027',
     time: 'Hari Suci Purnama Akhir Vassa',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/pavarana-2027.png',
     excerpt:
       'Berakhirnya masa Vassa tiga bulan yang ditandai dengan upacara Pavāraṇā di kalangan Sangha sebagai wujud keterbukaan dan kerukunan.',
     body: 'Pavāraṇā (Ok Phansa) jatuh pada Jumat, 15 Oktober 2027, menandai selesainya masa Vassa selama tiga bulan. Dalam upacara Pavāraṇā, para Bhikkhu saling mengundang nasihat demi menjaga kemurnian latihan dan keharmonisan Sangha.',
@@ -179,7 +179,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Sabtu, 16 Oktober 2027',
     time: 'Masa Kathina: 16 Okt – 13 Nov 2027',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/awal-kathina-2027.png',
     excerpt:
       'Peringatan Tak Bat Devo sekaligus dimulainya Masa Kathina selama satu bulan penuh untuk mempersembahkan jubah dan kebutuhan kepada Sangha.',
     body: 'Pada Sabtu, 16 Oktober 2027 diperingati Tak Bat Devo (turunnya Sang Buddha dari alam Tāvatiṁsa) sekaligus dimulainya Masa Kathina yang berlangsung hingga 13 November 2027. Ini merupakan kesempatan mulia bagi umat untuk berdana jubah dan kebutuhan empat syarat kepada Sangha.',
@@ -192,7 +192,7 @@ export const events: EventItemData[] = [
     dateLabel: 'Sabtu, 13 November 2027',
     time: 'Penutupan Masa Kathina 2027',
     location: 'Seluruh Vihara Binaan STDI',
-    image: '/images/vihara-hero.png',
+    image: '/images/events/akhir-kathina-2027.png',
     excerpt:
       'Hari terakhir periode persembahan Kathina 2027 pada hari purnama bulan November.',
     body: 'Sabtu, 13 November 2027 merupakan hari terakhir Masa Kathina tahun 2027 (bertepatan dengan Uposatha Purnama). Semoga segala kebajikan yang telah ditumbuhkan selama masa Vassa dan Kathina membawa kedamaian serta kebahagiaan bagi semua makhluk.',
