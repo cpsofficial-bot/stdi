@@ -5,7 +5,8 @@ import { SanghaDirectory } from "@/components/sangha-directory";
 
 export const metadata: Metadata = {
   title: "Sangha & Pembimbing",
-  description: "Kenali para pembimbing Dhamma Vihara Bodhi Karuna.",
+  description:
+    "Kenali para Bhikkhu anggota Saṅgha Theravāda Dhammayut Indonesia (STDI).",
 };
 
 export default function SanghaIndexPage() {

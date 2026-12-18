@@ -9,7 +9,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 export const metadata: Metadata = {
   title: "Agenda & Kegiatan",
   description:
-    "Kalender puja bakti, meditasi, pendidikan Dhamma, dan kegiatan pelayanan Vihara Bodhi Karuna.",
+    "Kalender puja bakti, meditasi, pendidikan Dhamma, dan kegiatan Saṅgha Theravāda Dhammayut Indonesia (STDI).",
 };
 export default function AgendaPage() {
   return (

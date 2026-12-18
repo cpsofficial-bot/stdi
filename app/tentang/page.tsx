@@ -3,9 +3,9 @@ import { ArrowDown, Heart, Sparkles } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const metadata: Metadata = {
-  title: "Tentang Vihara",
+  title: "Tentang STDI",
   description:
-    "Kenali visi, misi, nilai, dan struktur pelayanan Vihara Bodhi Karuna.",
+    "Kenali visi, misi, nilai, dan struktur pelayanan Saṅgha Theravāda Dhammayut Indonesia (STDI).",
 };
 const values = [
   {
