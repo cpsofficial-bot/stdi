@@ -198,8 +198,10 @@ export function EventCalendar({ events }: { events: EventItem[] }) {
         </span>
       </div>
 
-      {/* Calendar Grid */}
-      <div className="calendar-grid">
+      {/* Wide 2-Column Body: Calendar Grid Left + Notes & Uposatha Right */}
+      <div className="cal-body-split">
+        {/* Calendar Grid */}
+        <div className="calendar-grid">
         {weekdays.map((day, idx) => (
           <span
             className={`weekday ${idx === 0 ? "is-sunday" : ""}`}
@@ -365,6 +367,7 @@ export function EventCalendar({ events }: { events: EventItem[] }) {
           Sumber: SKB 3 Menteri 2027 (Libur Nasional &amp; Cuti Bersama) ·
           Kalender Lunar Thailand พ.ศ. 2570 (Hari Besar Buddha &amp; Uposatha).
         </p>
+      </div>
       </div>
     </div>
   );

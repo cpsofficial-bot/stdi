@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { events } from "@/lib/vihara-data";
 import { EventCalendar } from "@/components/event-calendar";
@@ -29,28 +29,10 @@ export default function AgendaPage() {
           umat, keluarga, dan siapa pun yang ingin mengenal Dhamma.
         </p>
       </section>
-      <section className="agenda-layout wrap">
+      <section className="agenda-layout agenda-layout-full wrap">
         <div className="agenda-calendar">
           <EventCalendar events={events} />
         </div>
-        <aside className="agenda-aside">
-          <div className="section-index">DALAM KALENDER</div>
-          <h2>
-            Agenda
-            <br />
-            <em>terdekat.</em>
-          </h2>
-          <p className="aside-copy">
-            Pilih acara untuk membaca informasi lengkap dan detail kehadiran.
-          </p>
-          <div className="agenda-aside-note">
-            <CalendarDays size={17} />
-            <span>
-              Kalender Hari Suci Buddha, Uposatha Thailand (พ.ศ. 2570) &amp;
-              Libur Nasional 2027
-            </span>
-          </div>
-        </aside>
       </section>
       <section className="agenda-list-section">
         <div className="wrap">

@@ -3256,12 +3256,51 @@ a.map-stat-card:hover {
   border: 1px solid #eadbc8;
   background: #fffdf8;
   box-shadow: 0 12px 32px rgba(90, 45, 12, 0.05);
+  padding: 30px 32px 26px;
+}
+.agenda-layout-full {
+  display: block;
+  padding-bottom: 64px;
 }
 .cal-month-strip {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 16px;
+}
+.cal-body-split {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 32px;
+  align-items: start;
+}
+.cal-body-split .calendar-upcoming {
+  margin-top: 0;
+  border-top: none;
+  border-left: 1px solid #efe3d2;
+  padding-left: 28px;
+}
+.cal-body-split .upcoming-heading:first-child {
+  padding-top: 4px;
+}
+.calendar-2027 .calendar-cell {
+  height: 46px;
+}
+
+@media (max-width: 900px) {
+  .cal-month-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .cal-body-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .cal-body-split .calendar-upcoming {
+    border-left: none;
+    border-top: 1px solid #efe3d2;
+    padding-left: 0;
+    padding-top: 14px;
+  }
 }
 .cal-month-tab {
   padding: 6px 4px;
