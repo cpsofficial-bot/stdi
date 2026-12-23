@@ -248,6 +248,7 @@ export function EventCalendar({ events }: { events: EventItem[] }) {
             .join(" ");
 
           const tooltipParts = [
+            ...(event?.category === "PROGRAM STDI" ? [event.title] : []),
             ...dayHolidays.map((h) => h.title),
             ...(uposatha ? [`Uposatha ${uposatha.label}`] : []),
           ];

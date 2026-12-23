@@ -94,6 +94,32 @@ export const events: EventItemData[] = [
     ],
   },
   {
+    slug: 'pindapata-bersama-bhikkhu-sangha-2027',
+    title: 'Piṇḍapāta Bersama Bhikkhu Saṅgha',
+    category: 'PROGRAM STDI',
+    date: '2027-01-01',
+    dateLabel: 'Jumat, 1 Januari 2027',
+    time: '07.00 WIB – selesai',
+    location: 'Jl. Rawa Kutuk – Area Depan Lake Club House Alam Sutera',
+    image: '/images/events/pindapata-awal-tahun-2027.webp',
+    isPoster: true,
+    excerpt:
+      'Langkah awal tahun dengan kebaikan dan kebajikan. Vihāra Siddharta mengundang seluruh umat Buddha, keluarga, dan sahabat se-Dhamma untuk berdana kepada Bhikkhu Saṅgha.',
+    body: 'Sukhī Hontu, Namo Buddhāya. Mengawali tahun yang baru, mari kita isi dengan sesuatu yang bermakna: bukan hanya dengan harapan dan resolusi baru, tetapi juga dengan menanamkan kebajikan melalui kesempatan berdana kepada Bhikkhu Saṅgha. Piṇḍapāta menjadi kesempatan bagi umat untuk mempraktikkan kemurahan hati melalui persembahan dana kepada Bhikkhu Saṅgha, sebuah kesempatan sederhana untuk memulai tahun dengan menumbuhkan ketulusan, kepedulian, dan semangat berbuat kebajikan. Mari luangkan waktu untuk hadir bersama keluarga dan sahabat, serta ajak rekan se-Dhamma untuk turut mengambil bagian. Semoga melalui kebajikan yang dilakukan, kita semua senantiasa memperoleh kebahagiaan, kedamaian, dan kesejahteraan.',
+    contacts: [
+      {
+        label: 'Sekretariat Vihāra Siddharta',
+        phone: '0877 7721 6915',
+        whatsappHref: 'https://wa.me/6287777216915',
+      },
+      {
+        label: 'Sdr. Hengky',
+        phone: '0813 9829 9171',
+        whatsappHref: 'https://wa.me/6281398299171',
+      },
+    ],
+  },
+  {
     slug: 'magha-puja-2027',
     title: 'Māgha Pūjā 2027',
     category: 'HARI BESAR BUDDHA',
