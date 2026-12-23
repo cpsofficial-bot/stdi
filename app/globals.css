@@ -4753,9 +4753,7 @@ a.map-stat-card:hover {
   pointer-events: none;
   transition: opacity 180ms ease;
 }
-.show-labels .ml-vihara-label,
-.ml-vihara-pin.is-labelled .ml-vihara-label,
-.ml-vihara-pin.is-selected .ml-vihara-label,
+.ml-vihara-pin.has-label .ml-vihara-label,
 .ml-vihara-pin:hover .ml-vihara-label,
 .ml-vihara-pin:focus-visible .ml-vihara-label {
   opacity: 1;

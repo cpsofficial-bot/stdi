@@ -37,6 +37,7 @@ import {
   type AreaVihara,
 } from "@/lib/map-areas";
 import { createLightPaths, type LightPaths } from "@/lib/map-light-paths";
+import { layoutLabels, type PinLabel } from "@/lib/map-labels";
 import { loadStdiMapStyle } from "@/lib/map-theme";
 import { VIHARA_COORDINATES } from "@/lib/vihara-coordinates";
 
@@ -461,6 +462,7 @@ export function IndonesiaViharaMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
+  const pinLabelsRef = useRef<PinLabel[]>([]);
   const lightPathsRef = useRef<LightPaths | null>(null);
   const openAreaRef = useRef<(viharaId: number) => void>(() => {});
   const boundsReleasedRef = useRef(false);
@@ -889,6 +891,7 @@ export function IndonesiaViharaMap({
 
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
+    pinLabelsRef.current = [];
 
     // Play the entrance only for a new set of markers, not when one is selected
     const markerSet =
@@ -948,11 +951,7 @@ export function IndonesiaViharaMap({
         const isSelected = vihara.id === selectedViharaId;
         const el = document.createElement("button");
         el.type = "button";
-        el.className = [
-          "ml-vihara-pin",
-          isSelected ? "is-selected" : "",
-          vihara.regionId === activeRegion?.id ? "is-labelled" : "",
-        ].join(" ");
+        el.className = `ml-vihara-pin ${isSelected ? "is-selected" : ""}`;
         el.innerHTML = `
           <span class="ml-pin-ripple"></span>
           <span class="ml-vihara-dot"></span>
@@ -970,7 +969,14 @@ export function IndonesiaViharaMap({
           .addTo(map);
         el.setAttribute("aria-label", vihara.namaVihara);
         markersRef.current.push(marker);
+        pinLabelsRef.current.push({
+          el,
+          lngLat: [lon, lat],
+          regionId: vihara.regionId,
+          isSelected,
+        });
       });
+      layoutLabels(map, pinLabelsRef.current, activeRegion?.id ?? null);
     }
   }, [
     activeRegion,
@@ -981,6 +987,17 @@ export function IndonesiaViharaMap({
     selectedViharaId,
     mapReady,
   ]);
+
+  // Names find free space again whenever the camera comes to rest
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady || !showPins) return;
+    const update = () =>
+      layoutLabels(map, pinLabelsRef.current, selectedRegionRef.current);
+    map.on("moveend", update);
+    document.fonts?.ready.then(update); // widths change once the font is in
+    return () => map.off("moveend", update);
+  }, [mapReady, showPins]);
 
   return (
     <section
@@ -1052,7 +1069,6 @@ export function IndonesiaViharaMap({
             "maplibre-bleed",
             animated ? "is-animated" : "",
             scrollActive ? "is-scroll-active" : "",
-            zoomLevel >= 11 ? "show-labels" : "",
           ].join(" ")}
         >
           <div ref={mapContainerRef} className="maplibre-canvas" />
