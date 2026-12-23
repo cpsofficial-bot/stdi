@@ -2067,6 +2067,8 @@ a {
 }
 .event-card-modern {
   display: flex;
+  height: 100%;
+  box-sizing: border-box;
   flex-direction: column;
   background: #ffffff;
   border-radius: 24px;
@@ -2158,6 +2160,9 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+}
+.event-meta-list svg {
+  flex-shrink: 0;
 }
 .event-card-cta {
   margin-top: auto;
