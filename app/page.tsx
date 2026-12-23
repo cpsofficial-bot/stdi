@@ -29,6 +29,11 @@ import {
   ThaiKanokDivider,
 } from "@/components/cultural-ornaments";
 
+const MONTH_SHORT_ID = [
+  "JAN", "FEB", "MAR", "APR", "MEI", "JUN",
+  "JUL", "AGU", "SEP", "OKT", "NOV", "DES",
+];
+
 function getInitials(fullName: string): string {
   const cleaned = fullName.replace(/^Bhikkhu\s+/i, "").trim();
   const words = cleaned.split(/\s+/).filter(Boolean);
@@ -93,9 +98,7 @@ export default function Home() {
           <div className="event-grid-modern">
             {featuredEvents.map((event, idx) => {
               const dayNum = event.date.slice(-2);
-              const monthShort =
-                event.dateLabel.split(" ")[2]?.slice(0, 3).toUpperCase() ??
-                "2027";
+              const monthShort = MONTH_SHORT_ID[Number(event.date.slice(5, 7)) - 1];
 
               return (
                 <Reveal key={event.slug} delay={idx * 90}>
