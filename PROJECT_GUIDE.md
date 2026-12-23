@@ -15,7 +15,7 @@ Dokumen ini berisi panduan lengkap arsitektur, sistem desain, struktur data, dan
   - Instagram: `@stdi.id` (`https://www.instagram.com/stdi.id/`)
 
 ### Tech Stack
-- **Next.js `16.4.3`** (App Router) + **React `19`** + **TypeScript `5.7.3`**
+- **Next.js `16.4.6`** (App Router) + **React `19`** + **TypeScript `5.7.3`**
 - **Styling**: CSS murni di `app/globals.css` (**tidak menggunakan Tailwind CSS**) + beberapa inline styles
 - **Font**: `Plus Jakarta Sans` (`--font-sans`) & `Playfair Display` (`--font-serif`) via `next/font/google`
 - **Ikon**: `lucide-react`
