@@ -160,7 +160,7 @@ export function createLightPaths(map: any): LightPaths {
   };
   const refresh = () => {
     cancelAnimationFrame(frame);
-    if (animated && onScreen) frame = requestAnimationFrame(loop);
+    if (animated && onScreen && links.length > 0) frame = requestAnimationFrame(loop);
     else draw(performance.now());
   };
   // Without animation the lines only need to follow the camera

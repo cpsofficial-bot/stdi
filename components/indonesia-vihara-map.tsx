@@ -12,8 +12,9 @@ import {
   Globe2,
   HeartHandshake,
   MapPin,
+  Maximize2,
   Minus,
-  MousePointerClick,
+  Mouse,
   Pause,
   Play,
   Plus,
@@ -907,12 +908,6 @@ export function IndonesiaViharaMap({
         `${isFirstSet ? 500 + index * 90 : index * 35}ms`
       );
     };
-    if (isNewSet) {
-      const points = (showPins ? domesticViharas : clusters).map((item) =>
-        "center" in item ? item.center : item.coords
-      );
-      lightPathsRef.current?.setPoints(points.map(([lat, lon]) => [lon, lat]));
-    }
 
     if (!showPins) {
       clusters.forEach((cluster, index) => {
@@ -987,6 +982,15 @@ export function IndonesiaViharaMap({
     selectedViharaId,
     mapReady,
   ]);
+
+  // Light paths belong to the national view; zoomed in, they only distract
+  const isNationalView =
+    isAllMode && !showPins && zoomLevel <= homeZoom + 0.3;
+  useEffect(() => {
+    lightPathsRef.current?.setPoints(
+      isNationalView ? clusters.map(({ center: [lat, lon] }) => [lon, lat]) : []
+    );
+  }, [clusters, isNationalView, mapReady]);
 
   // Names find free space again whenever the camera comes to rest
   useEffect(() => {
@@ -1109,15 +1113,40 @@ export function IndonesiaViharaMap({
                 className="map-scroll-hint"
                 onClick={() => setScrollActive(false)}
               >
-                <X size={13} />
-                <span>Zoom peta aktif · klik di sini untuk selesai</span>
+                <Mouse size={15} />
+                <span className="for-mouse">
+                  Scroll ke atas: perbesar · ke bawah: perkecil · Klik tahan:
+                  geser peta
+                </span>
+                <span className="for-touch">
+                  Cubit: zoom · Usap: geser peta
+                </span>
+                <strong>
+                  <X size={12} /> Selesai
+                </strong>
               </button>
             ) : (
               <div className="map-scroll-hint">
-                <MousePointerClick size={14} />
-                <span>Klik peta untuk mengaktifkan zoom</span>
+                <Mouse size={15} />
+                <span className="for-mouse">
+                  Klik peta sekali, lalu putar scroll mouse untuk zoom
+                </span>
+                <span className="for-touch">
+                  Ketuk peta sekali, lalu cubit untuk zoom
+                </span>
               </div>
             ))}
+
+          {mapReady && (!isAllMode || zoomLevel > homeZoom + 0.3) && (
+            <button
+              type="button"
+              className="map-reset-btn"
+              onClick={() => selectRegion(null)}
+            >
+              <Maximize2 size={14} />
+              <span>Lihat seluruh peta</span>
+            </button>
+          )}
 
           {/* Custom STDI Vertical Zoom Slider Control */}
           <div

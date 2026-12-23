@@ -4788,6 +4788,55 @@ button.map-scroll-hint {
   color: #fff8eb;
   cursor: pointer;
 }
+.map-scroll-hint svg {
+  flex-shrink: 0;
+}
+.map-scroll-hint strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 248, 235, 0.18);
+}
+.map-scroll-hint .for-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .map-scroll-hint > svg,
+  .map-scroll-hint .for-mouse {
+    display: none;
+  }
+  .map-scroll-hint .for-touch {
+    display: inline;
+  }
+}
+.map-reset-btn {
+  position: absolute;
+  top: 28px;
+  right: 428px; /* left of the glass panel */
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid #ffffff;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f8bc26, #ef7f1a);
+  box-shadow: 0 10px 24px rgba(90, 45, 12, 0.24);
+  color: #361704;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+.map-reset-btn:hover {
+  transform: translateY(-1px);
+}
 .maplibre-bleed.is-scroll-active {
   box-shadow: inset 0 0 0 3px rgba(232, 119, 23, 0.6);
 }
@@ -4822,5 +4871,11 @@ button.map-scroll-hint {
     top: 66px;
     bottom: auto;
     left: 50%;
+  }
+  .map-reset-btn {
+    top: 112px;
+    right: 20px;
+    height: 36px;
+    padding: 0 14px;
   }
 }
