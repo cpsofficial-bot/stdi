@@ -13,6 +13,8 @@ import {
   HeartHandshake,
   MapPin,
   Minus,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Search,
@@ -24,6 +26,8 @@ import {
   BatikKawungPattern,
   ThaiCornerOrnament,
 } from "@/components/cultural-ornaments";
+import { createLightPaths, type LightPaths } from "@/lib/map-light-paths";
+import { loadStdiMapStyle } from "@/lib/map-theme";
 import { VIHARA_COORDINATES } from "@/lib/vihara-coordinates";
 
 export interface MapViharaItem {
@@ -241,24 +245,128 @@ const REGIONS: RegionDef[] = [
 
 const INDONESIA_VIEW = {
   center: [118.0, -2.2] as [number, number], // [lon, lat]
-  zoomDesktop: 3.9,
-  zoomMobile: 2.85,
+  zoom: 3.9,
   pitch: 24,
-  bearing: 0,
 };
 
-function getInitialIndonesiaZoom(): number {
-  if (typeof window !== "undefined" && window.innerWidth < 768) {
-    return INDONESIA_VIEW.zoomMobile;
-  }
-  return INDONESIA_VIEW.zoomDesktop;
+// Area that must stay visible in the national view, [lon, lat]
+const INDONESIA_EXTENT: [[number, number], [number, number]] = [
+  [95.0, -10.8],
+  [141.0, 6.2],
+];
+
+// Panning limit. Wider than Indonesia because the glass panel covers part of the map
+const INDONESIA_BOUNDS: [[number, number], [number, number]] = [
+  [55.0, -34.0],
+  [179.0, 30.0],
+];
+
+const ANIMATION_STORAGE_KEY = "stdi-map-animation";
+
+/** Space covered by the floating glass panel on wide screens. */
+function getPanelPadding() {
+  const wide = window.innerWidth > 980;
+  return { top: 0, bottom: 0, left: 0, right: wide ? 410 : 0 };
 }
 
-// Lock map panning & zooming to Indonesian archipelago bounds
-const INDONESIA_BOUNDS: [[number, number], [number, number]] = [
-  [90.5, -14.0], // Southwest (West of Aceh / South of NTT)
-  [145.5, 9.5],  // Northeast (East of Papua / North of Sulawesi)
-];
+function getIndonesiaCamera(map: any) {
+  const wide = window.innerWidth > 980;
+  const camera = map.cameraForBounds(INDONESIA_EXTENT, {
+    padding: wide
+      ? { top: 56, bottom: 48, left: 76, right: 24 }
+      : {
+          top: 60,
+          bottom: 40,
+          left: 22,
+          right: window.innerWidth > 680 ? 80 : 22, // room for the zoom slider
+        },
+  });
+  return camera
+    ? { center: camera.center, zoom: camera.zoom }
+    : { center: INDONESIA_VIEW.center, zoom: INDONESIA_VIEW.zoom };
+}
+
+interface RegionCluster {
+  key: string;
+  label: string;
+  count: number;
+  center: [number, number]; // [lat, lon]
+  regionIds: string[];
+}
+
+interface ClusterSource {
+  id: string;
+  label: string;
+  islandGroup: string;
+  center: [number, number];
+  count: number;
+}
+
+const CLUSTER_DISTANCE_PX = 30;
+
+/** Merges regions whose markers would overlap at the given zoom level. */
+function clusterRegions(regions: ClusterSource[], zoom: number): RegionCluster[] {
+  const pxPerDegree = (512 * Math.pow(2, zoom)) / 360;
+  const weightedCenter = (members: ClusterSource[]): [number, number] => {
+    const total = members.reduce((sum, m) => sum + m.count, 0);
+    return [
+      members.reduce((sum, m) => sum + m.center[0] * m.count, 0) / total,
+      members.reduce((sum, m) => sum + m.center[1] * m.count, 0) / total,
+    ];
+  };
+  const groups = regions.map((region) => ({
+    members: [region],
+    center: region.center,
+  }));
+
+  // Join the closest pair again and again until no markers overlap
+  for (;;) {
+    let best = { distance: CLUSTER_DISTANCE_PX, a: -1, b: -1 };
+    for (let a = 0; a < groups.length; a++) {
+      for (let b = a + 1; b < groups.length; b++) {
+        const distance =
+          Math.hypot(
+            groups[a].center[0] - groups[b].center[0],
+            groups[a].center[1] - groups[b].center[1]
+          ) * pxPerDegree;
+        if (distance < best.distance) best = { distance, a, b };
+      }
+    }
+    if (best.a === -1) break;
+    const members = [...groups[best.a].members, ...groups[best.b].members];
+    groups[best.a] = { members, center: weightedCenter(members) };
+    groups.splice(best.b, 1);
+  }
+
+  const clusters = groups.map(({ members, center }): RegionCluster => {
+    const count = members.reduce((sum, m) => sum + m.count, 0);
+    const lead = members.find((m) => m.id === "jakarta") ??
+      members.reduce((top, m) => (m.count > top.count ? m : top));
+    const others = members.filter((m) => m !== lead);
+    const sameGroup = members.every((m) => m.islandGroup === lead.islandGroup);
+    let label = lead.label;
+    if (others.length === 1) {
+      const pair = [lead.label, others[0].label];
+      // Some names already contain "&", e.g. "Magelang & Semarang"
+      label = pair.join(pair.some((name) => name.includes("&")) ? ", " : " & ");
+    } else if (others.length > 1) {
+      label =
+        sameGroup && lead.id === "jakarta"
+          ? lead.islandGroup
+          : `${lead.label} & ${others.length} wilayah lain`;
+    }
+
+    return {
+      key: members.map((m) => m.id).sort().join("+"),
+      label,
+      count,
+      center,
+      regionIds: members.map((m) => m.id),
+    };
+  });
+  // West to east, so markers appear in that order
+  return clusters.sort((a, b) => a.center[1] - b.center[1]);
+}
 
 const MAPLIBRE_VERSION = "4.7.1";
 const MAPLIBRE_JS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
@@ -334,9 +442,38 @@ export function IndonesiaViharaMap({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState<number>(INDONESIA_VIEW.zoomDesktop);
+  const [zoomLevel, setZoomLevel] = useState<number>(INDONESIA_VIEW.zoom);
+  const [homeZoom, setHomeZoom] = useState<number>(INDONESIA_VIEW.zoom);
+  const [clusters, setClusters] = useState<RegionCluster[]>([]);
+  const [flightsEnded, setFlightsEnded] = useState(0);
+  const [animated, setAnimated] = useState(false);
 
-  const MIN_ZOOM = 2.5;
+  // Follow the device's motion setting unless the visitor chose otherwise
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem(ANIMATION_STORAGE_KEY);
+    } catch {
+      // Storage unavailable: use the device setting
+    }
+    setAnimated(
+      saved
+        ? saved === "on"
+        : !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }, []);
+
+  const toggleAnimation = () => {
+    const next = !animated;
+    setAnimated(next);
+    try {
+      window.localStorage.setItem(ANIMATION_STORAGE_KEY, next ? "on" : "off");
+    } catch {
+      // Choice simply won't be remembered
+    }
+  };
+
+  const MIN_ZOOM = 2;
   const MAX_ZOOM = 16;
 
   // Refs to coordinate manual zoom-out auto-reset without fighting flyTo
@@ -371,6 +508,8 @@ export function IndonesiaViharaMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
+  const lightPathsRef = useRef<LightPaths | null>(null);
+  const markerSetRef = useRef<string>("");
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const activeRegion = useMemo(
@@ -423,7 +562,63 @@ export function IndonesiaViharaMap({
       .slice(0, 12);
   }, [allViharaWithRegion, searchQuery]);
 
+  // Keeps the current list when the grouping is unchanged, so markers stay put
+  const regroupMarkers = (zoom: number) => {
+    const next = clusterRegions(
+      regionGroups.filter((r) => !r.isInternational),
+      zoom
+    );
+    const signature = (list: RegionCluster[]) =>
+      list.map((c) => c.key).join("|");
+    setClusters((prev) => (signature(prev) === signature(next) ? prev : next));
+  };
+
+  const flyToIndonesia = () => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const camera = getIndonesiaCamera(map);
+    regroupMarkers(camera.zoom);
+    isFlyingRef.current = true;
+    map.flyTo({
+      ...camera,
+      pitch: INDONESIA_VIEW.pitch,
+      bearing: 0,
+      duration: 1500,
+      essential: true,
+    });
+  };
+
+  // Zoom into merged markers until they separate
+  const openCluster = (cluster: RegionCluster) => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const centers = regionGroups
+      .filter((r) => cluster.regionIds.includes(r.id))
+      .map((r) => r.center);
+    const lats = centers.map((c) => c[0]);
+    const lons = centers.map((c) => c[1]);
+    const camera = map.cameraForBounds(
+      [
+        [Math.min(...lons), Math.min(...lats)],
+        [Math.max(...lons), Math.max(...lats)],
+      ],
+      { padding: 90, maxZoom: 10 }
+    );
+    if (!camera) return;
+    const zoom = Math.max(camera.zoom, map.getZoom() + 1);
+    regroupMarkers(zoom);
+    isFlyingRef.current = true;
+    map.flyTo({
+      center: camera.center,
+      zoom,
+      pitch: 32,
+      duration: 1400,
+      essential: true,
+    });
+  };
+
   const selectRegion = (regionId: string | null) => {
+    if (regionId === null && selectedRegionId === null) flyToIndonesia();
     skipNextFlyRef.current = false;
     setSelectedRegionId(regionId);
     setSelectedViharaId(null);
@@ -464,20 +659,20 @@ export function IndonesiaViharaMap({
   useEffect(() => {
     let cancelled = false;
 
-    loadMapLibre()
-      .then((maplibregl) => {
+    Promise.all([loadMapLibre(), loadStdiMapStyle()])
+      .then(([maplibregl, style]) => {
         if (cancelled || !mapContainerRef.current || mapInstanceRef.current)
           return;
 
         const map = new maplibregl.Map({
           container: mapContainerRef.current,
-          style: "https://tiles.openfreemap.org/styles/liberty",
+          style,
           center: INDONESIA_VIEW.center,
-          zoom: getInitialIndonesiaZoom(),
-          minZoom: 2.5,
+          zoom: INDONESIA_VIEW.zoom,
+          minZoom: MIN_ZOOM,
+          renderWorldCopies: false,
           maxBounds: INDONESIA_BOUNDS,
           pitch: INDONESIA_VIEW.pitch,
-          bearing: INDONESIA_VIEW.bearing,
           maxPitch: 60,
           cooperativeGestures: true,
           locale: {
@@ -493,8 +688,24 @@ export function IndonesiaViharaMap({
 
         map.addControl(
           new maplibregl.AttributionControl({ compact: true }),
-          "bottom-right"
+          "bottom-left"
         );
+
+        const homeCamera = () => {
+          map.setPadding(getPanelPadding());
+          const camera = getIndonesiaCamera(map);
+          setHomeZoom(camera.zoom);
+          return camera;
+        };
+        // Start slightly further out; the first flight then eases into place
+        const start = homeCamera();
+        map.jumpTo({ center: start.center, zoom: start.zoom - 0.35 });
+
+        map.on("resize", () => {
+          if (cancelled) return;
+          const camera = homeCamera();
+          if (selectedRegionRef.current === null) map.jumpTo(camera);
+        });
 
         map.on("zoom", () => {
           if (cancelled) return;
@@ -517,11 +728,14 @@ export function IndonesiaViharaMap({
 
         map.on("moveend", () => {
           isFlyingRef.current = false;
+          if (!cancelled) setFlightsEnded((n) => n + 1);
         });
 
-        map.on("load", () => {
+        // Markers can appear as soon as the style is in, before every tile loads
+        map.once("style.load", () => {
           if (!cancelled) {
             mapInstanceRef.current = map;
+            lightPathsRef.current = createLightPaths(map);
             setZoomLevel(Number(map.getZoom().toFixed(2)));
             setMapReady(true);
           }
@@ -533,6 +747,9 @@ export function IndonesiaViharaMap({
 
     return () => {
       cancelled = true;
+      lightPathsRef.current?.destroy();
+      lightPathsRef.current = null;
+      markerSetRef.current = "";
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
       if (mapInstanceRef.current) {
@@ -575,15 +792,7 @@ export function IndonesiaViharaMap({
     }
 
     if (!activeRegion) {
-      isFlyingRef.current = true;
-      map.flyTo({
-        center: INDONESIA_VIEW.center,
-        zoom: getInitialIndonesiaZoom(),
-        pitch: INDONESIA_VIEW.pitch,
-        bearing: 0,
-        duration: 1500,
-        essential: true,
-      });
+      flyToIndonesia();
       return;
     }
 
@@ -599,6 +808,17 @@ export function IndonesiaViharaMap({
     });
   }, [activeRegion, activeVihara, mapReady]);
 
+  // Regroup region markers on manual zoom. Flights group for their destination
+  // up front, so markers are not rebuilt on every frame of the way there.
+  useEffect(() => {
+    if (!mapReady || isFlyingRef.current) return;
+    regroupMarkers(zoomLevel);
+  }, [regionGroups, zoomLevel, flightsEnded, mapReady]);
+
+  useEffect(() => {
+    lightPathsRef.current?.setAnimated(animated);
+  }, [animated, mapReady]);
+
   // Render markers: Regional clusters in All Mode, Individual Vihara pins in City Mode
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -608,47 +828,66 @@ export function IndonesiaViharaMap({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    if (!activeRegion) {
-      // ALL INDONESIA MODE: render glowing regional cluster markers
-      regionGroups
-        .filter((r) => !r.isInternational)
-        .forEach((region) => {
-          const el = document.createElement("button");
-          el.type = "button";
-          el.className = "ml-cluster-pin";
-          el.setAttribute(
-            "aria-label",
-            `${region.label}: ${region.count} vihara`
-          );
-          el.innerHTML = `
-            <span class="ml-pin-ripple"></span>
-            <span class="ml-pin-orb">${region.count}</span>
-            <span class="ml-pin-tag">${region.label}</span>
-          `;
-          el.addEventListener("click", (e) => {
-            e.stopPropagation();
-            selectRegion(region.id);
-          });
+    // Play the entrance only for a new set of markers, not when one is selected
+    const markerSet =
+      activeRegion?.id ?? clusters.map((c) => c.key).join("|");
+    const isNewSet = markerSetRef.current !== markerSet;
+    const isFirstSet = markerSetRef.current === "";
+    markerSetRef.current = markerSet;
+    const applyEntrance = (el: HTMLElement, index: number) => {
+      if (!isNewSet) return;
+      el.classList.add("is-entering");
+      el.style.setProperty(
+        "--pin-delay",
+        `${isFirstSet ? 500 + index * 90 : index * 35}ms`
+      );
+    };
+    if (isNewSet) {
+      const points = activeRegion
+        ? activeRegion.items.map((v) => v.coords)
+        : clusters.map((c) => c.center);
+      lightPathsRef.current?.setPoints(points.map(([lat, lon]) => [lon, lat]));
+    }
 
-          const [lat, lon] = region.center;
-          const marker = new maplibregl.Marker({ element: el, anchor: "center" })
-            .setLngLat([lon, lat])
-            .addTo(map);
-          markersRef.current.push(marker);
+    if (!activeRegion) {
+      // ALL INDONESIA MODE: regional markers, merged where they would overlap
+      clusters.forEach((cluster, index) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "ml-cluster-pin";
+        el.innerHTML = `
+          <span class="ml-pin-ripple"></span>
+          <span class="ml-pin-orb">${cluster.count}</span>
+          <span class="ml-pin-tag">${cluster.label}</span>
+        `;
+        applyEntrance(el, index);
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (cluster.regionIds.length > 1) openCluster(cluster);
+          else selectRegion(cluster.regionIds[0]);
         });
+
+        const [lat, lon] = cluster.center;
+        const marker = new maplibregl.Marker({ element: el, anchor: "center" })
+          .setLngLat([lon, lat])
+          .addTo(map);
+        // Set after creation: MapLibre replaces the label with "Map marker"
+        el.setAttribute("aria-label", `${cluster.label}: ${cluster.count} vihara`);
+        markersRef.current.push(marker);
+      });
     } else {
       // FOCUSED CITY MODE: render EVERY individual vihara at its real address
-      activeRegion.items.forEach((vihara) => {
+      activeRegion.items.forEach((vihara, index) => {
         const isSelected = vihara.id === selectedViharaId;
         const el = document.createElement("button");
         el.type = "button";
         el.className = `ml-vihara-pin ${isSelected ? "is-selected" : ""}`;
-        el.setAttribute("aria-label", vihara.namaVihara);
         el.innerHTML = `
           <span class="ml-pin-ripple"></span>
           <span class="ml-vihara-dot"></span>
           <span class="ml-vihara-label">${vihara.namaVihara}</span>
         `;
+        applyEntrance(el, index);
         el.addEventListener("click", (e) => {
           e.stopPropagation();
           setSelectedViharaId(vihara.id);
@@ -658,10 +897,11 @@ export function IndonesiaViharaMap({
         const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
           .setLngLat([lon, lat])
           .addTo(map);
+        el.setAttribute("aria-label", vihara.namaVihara);
         markersRef.current.push(marker);
       });
     }
-  }, [activeRegion, regionGroups, selectedViharaId, mapReady]);
+  }, [activeRegion, clusters, regionGroups, selectedViharaId, mapReady]);
 
   return (
     <section
@@ -728,11 +968,10 @@ export function IndonesiaViharaMap({
 
       {/* Seamless Split: Wide 3D Map (Left) + Region Selector & Details (Right) */}
       <div className="map-split-layout">
-        <div className="maplibre-bleed">
+        <div className={`maplibre-bleed ${animated ? "is-animated" : ""}`}>
           <div ref={mapContainerRef} className="maplibre-canvas" />
           <div className="maplibre-feather-top" aria-hidden="true" />
           <div className="maplibre-feather-bottom" aria-hidden="true" />
-          <div className="maplibre-feather-right" aria-hidden="true" />
           {!mapReady && (
             <div className="maplibre-loading">
               <span>Memuat peta interaktif Indonesia...</span>
@@ -750,6 +989,16 @@ export function IndonesiaViharaMap({
                 : `Seluruh Indonesia · ${viharaList.length} Vihara`}
             </span>
           </div>
+
+          <button
+            type="button"
+            className="map-animation-toggle"
+            aria-label={animated ? "Jeda animasi peta" : "Putar animasi peta"}
+            onClick={toggleAnimation}
+          >
+            {animated ? <Pause size={13} /> : <Play size={13} />}
+            <span>{animated ? "Jeda animasi" : "Putar animasi"}</span>
+          </button>
 
           {/* Custom STDI Vertical Zoom Slider Control */}
           <div
@@ -836,7 +1085,7 @@ export function IndonesiaViharaMap({
                 <span>Wilayah Persebaran</span>
               </div>
               <div className="map-step-buttons" aria-label="Navigasi wilayah">
-                {!isAllMode && (
+                {(!isAllMode || zoomLevel > homeZoom + 0.5) && (
                   <button
                     type="button"
                     className="map-step-btn"
