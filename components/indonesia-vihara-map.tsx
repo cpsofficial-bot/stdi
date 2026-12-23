@@ -13,6 +13,7 @@ import {
   HeartHandshake,
   MapPin,
   Minus,
+  MousePointerClick,
   Pause,
   Play,
   Plus,
@@ -26,6 +27,15 @@ import {
   BatikKawungPattern,
   ThaiCornerOrnament,
 } from "@/components/cultural-ornaments";
+import {
+  buildGridCells,
+  createMapGrid,
+  gridStepForZoom,
+  PIN_ZOOM,
+  type GridCell,
+  type GridVihara,
+  type MapGrid,
+} from "@/lib/map-grid";
 import { createLightPaths, type LightPaths } from "@/lib/map-light-paths";
 import { loadStdiMapStyle } from "@/lib/map-theme";
 import { VIHARA_COORDINATES } from "@/lib/vihara-coordinates";
@@ -252,13 +262,7 @@ const INDONESIA_VIEW = {
 // Area that must stay visible in the national view, [lon, lat]
 const INDONESIA_EXTENT: [[number, number], [number, number]] = [
   [95.0, -10.8],
-  [141.0, 6.2],
-];
-
-// Panning limit. Wider than Indonesia because the glass panel covers part of the map
-const INDONESIA_BOUNDS: [[number, number], [number, number]] = [
-  [55.0, -34.0],
-  [179.0, 30.0],
+  [142.6, 6.2],
 ];
 
 const ANIMATION_STORAGE_KEY = "stdi-map-animation";
@@ -286,86 +290,31 @@ function getIndonesiaCamera(map: any) {
     : { center: INDONESIA_VIEW.center, zoom: INDONESIA_VIEW.zoom };
 }
 
-interface RegionCluster {
-  key: string;
-  label: string;
-  count: number;
-  center: [number, number]; // [lat, lon]
-  regionIds: string[];
-}
-
-interface ClusterSource {
-  id: string;
-  label: string;
-  islandGroup: string;
-  center: [number, number];
-  count: number;
-}
-
-const CLUSTER_DISTANCE_PX = 30;
-
-/** Merges regions whose markers would overlap at the given zoom level. */
-function clusterRegions(regions: ClusterSource[], zoom: number): RegionCluster[] {
-  const pxPerDegree = (512 * Math.pow(2, zoom)) / 360;
-  const weightedCenter = (members: ClusterSource[]): [number, number] => {
-    const total = members.reduce((sum, m) => sum + m.count, 0);
-    return [
-      members.reduce((sum, m) => sum + m.center[0] * m.count, 0) / total,
-      members.reduce((sum, m) => sum + m.center[1] * m.count, 0) / total,
-    ];
-  };
-  const groups = regions.map((region) => ({
-    members: [region],
-    center: region.center,
-  }));
-
-  // Join the closest pair again and again until no markers overlap
-  for (;;) {
-    let best = { distance: CLUSTER_DISTANCE_PX, a: -1, b: -1 };
-    for (let a = 0; a < groups.length; a++) {
-      for (let b = a + 1; b < groups.length; b++) {
-        const distance =
-          Math.hypot(
-            groups[a].center[0] - groups[b].center[0],
-            groups[a].center[1] - groups[b].center[1]
-          ) * pxPerDegree;
-        if (distance < best.distance) best = { distance, a, b };
-      }
-    }
-    if (best.a === -1) break;
-    const members = [...groups[best.a].members, ...groups[best.b].members];
-    groups[best.a] = { members, center: weightedCenter(members) };
-    groups.splice(best.b, 1);
-  }
-
-  const clusters = groups.map(({ members, center }): RegionCluster => {
-    const count = members.reduce((sum, m) => sum + m.count, 0);
-    const lead = members.find((m) => m.id === "jakarta") ??
-      members.reduce((top, m) => (m.count > top.count ? m : top));
-    const others = members.filter((m) => m !== lead);
-    const sameGroup = members.every((m) => m.islandGroup === lead.islandGroup);
-    let label = lead.label;
-    if (others.length === 1) {
-      const pair = [lead.label, others[0].label];
-      // Some names already contain "&", e.g. "Magelang & Semarang"
-      label = pair.join(pair.some((name) => name.includes("&")) ? ", " : " & ");
-    } else if (others.length > 1) {
-      label =
-        sameGroup && lead.id === "jakarta"
-          ? lead.islandGroup
-          : `${lead.label} & ${others.length} wilayah lain`;
-    }
-
-    return {
-      key: members.map((m) => m.id).sort().join("+"),
-      label,
-      count,
-      center,
-      regionIds: members.map((m) => m.id),
-    };
-  });
-  // West to east, so markers appear in that order
-  return clusters.sort((a, b) => a.center[1] - b.center[1]);
+/**
+ * Keeps the map around Indonesia: the national view is the furthest zoom-out,
+ * and panning stops at the edges of that view.
+ */
+function lockToIndonesia(
+  map: any,
+  camera: { center: any; zoom: number }
+) {
+  const { lng, lat } = Array.isArray(camera.center)
+    ? { lng: camera.center[0], lat: camera.center[1] }
+    : camera.center;
+  const container = map.getContainer();
+  const worldSize = 512 * Math.pow(2, camera.zoom);
+  // A little slack, so rounding never pushes the national view off centre
+  const halfLon = (container.clientWidth / 2 / worldSize) * 360 * 1.02;
+  const halfY = (container.clientHeight / 2 / worldSize) * 2 * Math.PI * 1.02;
+  const toRadians = Math.PI / 180;
+  const centerY = Math.log(Math.tan(Math.PI / 4 + (lat * toRadians) / 2));
+  const latAt = (y: number) =>
+    (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / toRadians;
+  map.setMinZoom(camera.zoom);
+  map.setMaxBounds([
+    [lng - halfLon, latAt(centerY - halfY)],
+    [lng + halfLon, latAt(centerY + halfY)],
+  ]);
 }
 
 const MAPLIBRE_VERSION = "4.7.1";
@@ -444,7 +393,11 @@ export function IndonesiaViharaMap({
   const [mapReady, setMapReady] = useState(false);
   const [zoomLevel, setZoomLevel] = useState<number>(INDONESIA_VIEW.zoom);
   const [homeZoom, setHomeZoom] = useState<number>(INDONESIA_VIEW.zoom);
-  const [clusters, setClusters] = useState<RegionCluster[]>([]);
+  // Size of the grid squares in degrees; 0 shows a pin per vihara instead
+  const [gridStep, setGridStep] = useState(() =>
+    gridStepForZoom(INDONESIA_VIEW.zoom)
+  );
+  const [scrollActive, setScrollActive] = useState(false);
   const [flightsEnded, setFlightsEnded] = useState(0);
   const [animated, setAnimated] = useState(false);
 
@@ -473,7 +426,7 @@ export function IndonesiaViharaMap({
     }
   };
 
-  const MIN_ZOOM = 2;
+  const MIN_ZOOM = homeZoom;
   const MAX_ZOOM = 16;
 
   // Refs to coordinate manual zoom-out auto-reset without fighting flyTo
@@ -509,6 +462,10 @@ export function IndonesiaViharaMap({
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
   const lightPathsRef = useRef<LightPaths | null>(null);
+  const gridRef = useRef<MapGrid | null>(null);
+  const openCellRef = useRef<(key: string) => void>(() => {});
+  const boundsReleasedRef = useRef(false);
+  const splitLayoutRef = useRef<HTMLDivElement | null>(null);
   const markerSetRef = useRef<string>("");
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -562,22 +519,29 @@ export function IndonesiaViharaMap({
       .slice(0, 12);
   }, [allViharaWithRegion, searchQuery]);
 
-  // Keeps the current list when the grouping is unchanged, so markers stay put
-  const regroupMarkers = (zoom: number) => {
-    const next = clusterRegions(
-      regionGroups.filter((r) => !r.isInternational),
-      zoom
-    );
-    const signature = (list: RegionCluster[]) =>
-      list.map((c) => c.key).join("|");
-    setClusters((prev) => (signature(prev) === signature(next) ? prev : next));
-  };
+  const gridViharas = useMemo<GridVihara[]>(
+    () =>
+      regionGroups
+        .filter((region) => !region.isInternational)
+        .flatMap((region) =>
+          region.items.map((v) => ({
+            id: v.id,
+            regionId: region.id,
+            coords: v.coords,
+          }))
+        ),
+    [regionGroups]
+  );
+  const gridCells = useMemo(
+    () => buildGridCells(gridViharas, gridStep),
+    [gridViharas, gridStep]
+  );
 
   const flyToIndonesia = () => {
     const map = mapInstanceRef.current;
     if (!map) return;
     const camera = getIndonesiaCamera(map);
-    regroupMarkers(camera.zoom);
+    setGridStep(gridStepForZoom(camera.zoom));
     isFlyingRef.current = true;
     map.flyTo({
       ...camera,
@@ -588,33 +552,40 @@ export function IndonesiaViharaMap({
     });
   };
 
-  // Zoom into merged markers until they separate
-  const openCluster = (cluster: RegionCluster) => {
+  // A square with one region opens it; otherwise zoom in until its pins show
+  const openCell = (cell: GridCell) => {
     const map = mapInstanceRef.current;
     if (!map) return;
-    const centers = regionGroups
-      .filter((r) => cluster.regionIds.includes(r.id))
-      .map((r) => r.center);
-    const lats = centers.map((c) => c[0]);
-    const lons = centers.map((c) => c[1]);
+    if (cell.regionIds.length === 1) {
+      selectRegion(cell.regionIds[0]);
+      return;
+    }
+    const coords = gridViharas
+      .filter((v) => cell.viharaIds.includes(v.id))
+      .map((v) => v.coords);
+    const lats = coords.map((c) => c[0]);
+    const lons = coords.map((c) => c[1]);
     const camera = map.cameraForBounds(
       [
         [Math.min(...lons), Math.min(...lats)],
         [Math.max(...lons), Math.max(...lats)],
       ],
-      { padding: 90, maxZoom: 10 }
+      { padding: 60, maxZoom: 11 }
     );
     if (!camera) return;
-    const zoom = Math.max(camera.zoom, map.getZoom() + 1);
-    regroupMarkers(zoom);
+    setGridStep(0);
     isFlyingRef.current = true;
     map.flyTo({
       center: camera.center,
-      zoom,
+      zoom: Math.max(camera.zoom, PIN_ZOOM + 0.2),
       pitch: 32,
       duration: 1400,
       essential: true,
     });
+  };
+  openCellRef.current = (key) => {
+    const cell = gridCells.find((c) => c.key === key);
+    if (cell) openCell(cell);
   };
 
   const selectRegion = (regionId: string | null) => {
@@ -669,20 +640,10 @@ export function IndonesiaViharaMap({
           style,
           center: INDONESIA_VIEW.center,
           zoom: INDONESIA_VIEW.zoom,
-          minZoom: MIN_ZOOM,
           renderWorldCopies: false,
-          maxBounds: INDONESIA_BOUNDS,
           pitch: INDONESIA_VIEW.pitch,
           maxPitch: 60,
-          cooperativeGestures: true,
-          locale: {
-            "CooperativeGesturesHandler.WindowsHelpText":
-              "Gunakan Ctrl + scroll untuk memperbesar peta",
-            "CooperativeGesturesHandler.MacHelpText":
-              "Gunakan ⌘ + scroll untuk memperbesar peta",
-            "CooperativeGesturesHandler.MobileHelpText":
-              "Gunakan dua jari untuk menggeser peta",
-          },
+          scrollZoom: false, // switched on by clicking the map
           attributionControl: false,
         });
 
@@ -692,19 +653,22 @@ export function IndonesiaViharaMap({
         );
 
         const homeCamera = () => {
+          map.setMaxBounds(null);
+          map.setMinZoom(0);
           map.setPadding(getPanelPadding());
           const camera = getIndonesiaCamera(map);
           setHomeZoom(camera.zoom);
           return camera;
         };
-        // Start slightly further out; the first flight then eases into place
         const start = homeCamera();
-        map.jumpTo({ center: start.center, zoom: start.zoom - 0.35 });
+        map.jumpTo(start);
+        lockToIndonesia(map, start);
 
         map.on("resize", () => {
           if (cancelled) return;
           const camera = homeCamera();
           if (selectedRegionRef.current === null) map.jumpTo(camera);
+          if (!boundsReleasedRef.current) lockToIndonesia(map, camera);
         });
 
         map.on("zoom", () => {
@@ -718,7 +682,7 @@ export function IndonesiaViharaMap({
               skipNextFlyRef.current = true;
               setSelectedViharaId(null);
             }
-            if (selectedRegionRef.current !== null && z < 6.8) {
+            if (selectedRegionRef.current !== null && z < PIN_ZOOM) {
               skipNextFlyRef.current = true;
               setSelectedViharaId(null);
               setSelectedRegionId(null);
@@ -735,6 +699,9 @@ export function IndonesiaViharaMap({
         map.once("style.load", () => {
           if (!cancelled) {
             mapInstanceRef.current = map;
+            gridRef.current = createMapGrid(map, (key) =>
+              openCellRef.current(key)
+            );
             lightPathsRef.current = createLightPaths(map);
             setZoomLevel(Number(map.getZoom().toFixed(2)));
             setMapReady(true);
@@ -749,6 +716,7 @@ export function IndonesiaViharaMap({
       cancelled = true;
       lightPathsRef.current?.destroy();
       lightPathsRef.current = null;
+      gridRef.current = null;
       markerSetRef.current = "";
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
@@ -764,18 +732,36 @@ export function IndonesiaViharaMap({
     const map = mapInstanceRef.current;
     if (!map || !mapReady) return;
 
-    // Relax bounds temporarily only when viewing international vihara (Bodhgaya, India)
+    const comingFromAbroad =
+      boundsReleasedRef.current && !activeRegion?.isInternational;
+
+    // Leave the Indonesia limits only for the vihara abroad (Bodhgaya, India)
     if (activeRegion?.isInternational) {
+      boundsReleasedRef.current = true;
       map.setMaxBounds(null);
-    } else {
-      map.setMaxBounds(INDONESIA_BOUNDS);
+      map.setMinZoom(0);
     }
+    // Lock again only once the flight home has landed, so the map doesn't jump
+    const lockAfterFlight = () => {
+      if (!comingFromAbroad) return;
+      map.once("moveend", () => {
+        if (mapInstanceRef.current !== map) return;
+        const region = regionGroups.find(
+          (r) => r.id === selectedRegionRef.current
+        );
+        if (region?.isInternational) return;
+        boundsReleasedRef.current = false;
+        lockToIndonesia(map, getIndonesiaCamera(map));
+      });
+    };
 
     // If selection cleared via manual zoom-out, don't snap the camera back
     if (skipNextFlyRef.current) {
       skipNextFlyRef.current = false;
-      return;
+      if (!comingFromAbroad) return;
     }
+
+    if (activeRegion) setGridStep(0);
 
     if (activeVihara) {
       const [lat, lon] = activeVihara.coords;
@@ -788,11 +774,13 @@ export function IndonesiaViharaMap({
         duration: 1300,
         essential: true,
       });
+      lockAfterFlight();
       return;
     }
 
     if (!activeRegion) {
       flyToIndonesia();
+      lockAfterFlight();
       return;
     }
 
@@ -806,20 +794,76 @@ export function IndonesiaViharaMap({
       duration: 1500,
       essential: true,
     });
+    lockAfterFlight();
   }, [activeRegion, activeVihara, mapReady]);
 
-  // Regroup region markers on manual zoom. Flights group for their destination
-  // up front, so markers are not rebuilt on every frame of the way there.
+  // Follow manual zooming. Flights set the grid for their destination up front,
+  // so markers are not rebuilt on every frame of the way there.
   useEffect(() => {
     if (!mapReady || isFlyingRef.current) return;
-    regroupMarkers(zoomLevel);
-  }, [regionGroups, zoomLevel, flightsEnded, mapReady]);
+    setGridStep(gridStepForZoom(zoomLevel));
+  }, [zoomLevel, flightsEnded, mapReady]);
+
+  useEffect(() => {
+    if (mapReady) gridRef.current?.setCells(gridStep, gridCells);
+  }, [gridStep, gridCells, mapReady]);
+
+  // Scrolling moves the page until the map is clicked. Touch screens work the
+  // same way: one finger scrolls the page until the map is tapped.
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady) return;
+    if (scrollActive) map.scrollZoom.enable();
+    else map.scrollZoom.disable();
+    if (scrollActive || !window.matchMedia("(pointer: coarse)").matches) {
+      map.dragPan.enable();
+    } else {
+      map.dragPan.disable();
+    }
+  }, [scrollActive, mapReady]);
+
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    if (!container) return;
+    // Capture phase: markers stop their clicks from travelling further
+    const activate = () => setScrollActive(true);
+    container.addEventListener("click", activate, true);
+    return () => container.removeEventListener("click", activate, true);
+  }, []);
+
+  useEffect(() => {
+    const layout = splitLayoutRef.current;
+    if (!scrollActive || !layout) return;
+    const stop = () => setScrollActive(false);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!layout.contains(event.target as Node)) stop();
+    };
+    const onPointerLeave = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") stop();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") stop();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop();
+    });
+    observer.observe(layout);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    layout.addEventListener("pointerleave", onPointerLeave);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      layout.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [scrollActive]);
 
   useEffect(() => {
     lightPathsRef.current?.setAnimated(animated);
   }, [animated, mapReady]);
 
-  // Render markers: Regional clusters in All Mode, Individual Vihara pins in City Mode
+  // Render markers: a counter per grid square, or a pin per vihara when zoomed in
   useEffect(() => {
     const map = mapInstanceRef.current;
     const maplibregl = window.maplibregl;
@@ -830,7 +874,7 @@ export function IndonesiaViharaMap({
 
     // Play the entrance only for a new set of markers, not when one is selected
     const markerSet =
-      activeRegion?.id ?? clusters.map((c) => c.key).join("|");
+      gridStep === 0 ? "pins" : gridCells.map((c) => c.key).join("|");
     const isNewSet = markerSetRef.current !== markerSet;
     const isFirstSet = markerSetRef.current === "";
     markerSetRef.current = markerSet;
@@ -843,54 +887,59 @@ export function IndonesiaViharaMap({
       );
     };
     if (isNewSet) {
-      const points = activeRegion
-        ? activeRegion.items.map((v) => v.coords)
-        : clusters.map((c) => c.center);
+      const half = gridStep / 2;
+      const points =
+        gridStep === 0
+          ? gridViharas.map((v) => v.coords)
+          : gridCells.map((c) => [c.south + half, c.west + half]);
       lightPathsRef.current?.setPoints(points.map(([lat, lon]) => [lon, lat]));
     }
 
-    if (!activeRegion) {
-      // ALL INDONESIA MODE: regional markers, merged where they would overlap
-      clusters.forEach((cluster, index) => {
+    if (gridStep > 0) {
+      gridCells.forEach((cell, index) => {
+        const names = cell.regionIds
+          .map((id) => regionGroups.find((r) => r.id === id)?.label ?? id)
+          .join(", ");
         const el = document.createElement("button");
         el.type = "button";
-        el.className = "ml-cluster-pin";
+        el.className = "ml-cluster-pin ml-grid-count";
         el.innerHTML = `
-          <span class="ml-pin-ripple"></span>
-          <span class="ml-pin-orb">${cluster.count}</span>
-          <span class="ml-pin-tag">${cluster.label}</span>
+          <span class="ml-pin-orb">${cell.viharaIds.length}</span>
+          <span class="ml-pin-tag">${names}</span>
         `;
         applyEntrance(el, index);
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (cluster.regionIds.length > 1) openCluster(cluster);
-          else selectRegion(cluster.regionIds[0]);
+          openCell(cell);
         });
 
-        const [lat, lon] = cluster.center;
         const marker = new maplibregl.Marker({ element: el, anchor: "center" })
-          .setLngLat([lon, lat])
+          .setLngLat([cell.west + gridStep / 2, cell.south + gridStep / 2])
           .addTo(map);
         // Set after creation: MapLibre replaces the label with "Map marker"
-        el.setAttribute("aria-label", `${cluster.label}: ${cluster.count} vihara`);
+        el.setAttribute("aria-label", `${names}: ${cell.viharaIds.length} vihara`);
         markersRef.current.push(marker);
       });
     } else {
-      // FOCUSED CITY MODE: render EVERY individual vihara at its real address
-      activeRegion.items.forEach((vihara, index) => {
+      // Zoomed in: every vihara at its real address
+      allViharaWithRegion.forEach((vihara, index) => {
         const isSelected = vihara.id === selectedViharaId;
         const el = document.createElement("button");
         el.type = "button";
-        el.className = `ml-vihara-pin ${isSelected ? "is-selected" : ""}`;
+        el.className = [
+          "ml-vihara-pin",
+          isSelected ? "is-selected" : "",
+          vihara.regionId === activeRegion?.id ? "is-labelled" : "",
+        ].join(" ");
         el.innerHTML = `
           <span class="ml-pin-ripple"></span>
           <span class="ml-vihara-dot"></span>
           <span class="ml-vihara-label">${vihara.namaVihara}</span>
         `;
-        applyEntrance(el, index);
+        applyEntrance(el, Math.min(index, 12));
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          setSelectedViharaId(vihara.id);
+          selectViharaFromSearch(vihara.regionId, vihara.id);
         });
 
         const [lat, lon] = vihara.coords;
@@ -901,7 +950,16 @@ export function IndonesiaViharaMap({
         markersRef.current.push(marker);
       });
     }
-  }, [activeRegion, clusters, regionGroups, selectedViharaId, mapReady]);
+  }, [
+    activeRegion,
+    allViharaWithRegion,
+    gridCells,
+    gridStep,
+    gridViharas,
+    regionGroups,
+    selectedViharaId,
+    mapReady,
+  ]);
 
   return (
     <section
@@ -923,8 +981,8 @@ export function IndonesiaViharaMap({
             Jejaring Dhamma <em>dari Sumatera hingga Papua.</em>
           </h1>
           <p>
-            Pilih wilayah pada peta atau menu di bawah untuk zoom langsung ke
-            peta kota lengkap beserta titik lokasi setiap vihara STDI.
+            Kotak berwarna menandai wilayah yang memiliki vihara STDI. Klik
+            kotaknya atau perbesar peta untuk melihat titik setiap vihara.
           </p>
         </div>
 
@@ -967,8 +1025,15 @@ export function IndonesiaViharaMap({
       </div>
 
       {/* Seamless Split: Wide 3D Map (Left) + Region Selector & Details (Right) */}
-      <div className="map-split-layout">
-        <div className={`maplibre-bleed ${animated ? "is-animated" : ""}`}>
+      <div className="map-split-layout" ref={splitLayoutRef}>
+        <div
+          className={[
+            "maplibre-bleed",
+            animated ? "is-animated" : "",
+            scrollActive ? "is-scroll-active" : "",
+            zoomLevel >= 11 ? "show-labels" : "",
+          ].join(" ")}
+        >
           <div ref={mapContainerRef} className="maplibre-canvas" />
           <div className="maplibre-feather-top" aria-hidden="true" />
           <div className="maplibre-feather-bottom" aria-hidden="true" />
@@ -999,6 +1064,23 @@ export function IndonesiaViharaMap({
             {animated ? <Pause size={13} /> : <Play size={13} />}
             <span>{animated ? "Jeda animasi" : "Putar animasi"}</span>
           </button>
+
+          {mapReady &&
+            (scrollActive ? (
+              <button
+                type="button"
+                className="map-scroll-hint"
+                onClick={() => setScrollActive(false)}
+              >
+                <X size={13} />
+                <span>Zoom peta aktif · klik di sini untuk selesai</span>
+              </button>
+            ) : (
+              <div className="map-scroll-hint">
+                <MousePointerClick size={14} />
+                <span>Klik peta untuk mengaktifkan zoom</span>
+              </div>
+            ))}
 
           {/* Custom STDI Vertical Zoom Slider Control */}
           <div
@@ -1349,10 +1431,18 @@ export function IndonesiaViharaMap({
                 <h2>Persebaran Nasional STDI</h2>
                 <p>
                   Menampilkan <strong>{viharaList.length} vihara</strong> di{" "}
-                  <strong>{regionGroups.length} wilayah</strong>. Klik titik di
-                  peta atau pilih kota pada dropdown untuk melihat peta kota
-                  lengkap beserta alamat tiap vihara.
+                  <strong>{regionGroups.length} wilayah</strong>. Klik kotak
+                  berwarna di peta atau pilih kota pada dropdown untuk melihat
+                  titik dan alamat tiap vihara.
                 </p>
+                <ul className="map-grid-legend">
+                  <li>
+                    <span className="map-grid-swatch is-active" /> Ada vihara
+                  </li>
+                  <li>
+                    <span className="map-grid-swatch" /> Belum ada vihara
+                  </li>
+                </ul>
                 <Link href="/vihara" className="button-light map-popup-cta">
                   Lihat Semua {viharaList.length} Vihara{" "}
                   <ArrowRight size={15} />

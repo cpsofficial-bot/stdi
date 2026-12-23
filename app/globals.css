@@ -4734,3 +4734,95 @@ a.map-stat-card:hover {
     display: none;
   }
 }
+
+/* Vihara Map: Gridlines, Click-to-Zoom Hint & Pin Labels */
+.ml-grid-count .ml-pin-orb {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  box-shadow: 0 3px 10px rgba(90, 45, 12, 0.28);
+}
+.ml-vihara-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 2px;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.show-labels .ml-vihara-label,
+.ml-vihara-pin.is-labelled .ml-vihara-label,
+.ml-vihara-pin.is-selected .ml-vihara-label,
+.ml-vihara-pin:hover .ml-vihara-label,
+.ml-vihara-pin:focus-visible .ml-vihara-label {
+  opacity: 1;
+}
+.map-scroll-hint {
+  position: absolute;
+  bottom: 30px;
+  left: calc((100% - 410px) / 2);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 9999px;
+  background: rgba(255, 250, 240, 0.92);
+  box-shadow: 0 8px 22px rgba(90, 45, 12, 0.16);
+  color: #3d1c06;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+div.map-scroll-hint {
+  pointer-events: none;
+}
+button.map-scroll-hint {
+  background: #5a2d0c;
+  border-color: #5a2d0c;
+  color: #fff8eb;
+  cursor: pointer;
+}
+.maplibre-bleed.is-scroll-active {
+  box-shadow: inset 0 0 0 3px rgba(232, 119, 23, 0.6);
+}
+.map-side-panel .map-grid-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #3d1c06;
+}
+.map-grid-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.map-grid-swatch {
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(122, 92, 71, 0.45);
+  border-radius: 3px;
+  background: #cdc8c0;
+}
+.map-grid-swatch.is-active {
+  border-color: #c2570c;
+  background: #f8bd66;
+}
+@media (max-width: 980px) {
+  .map-scroll-hint {
+    top: 66px;
+    bottom: auto;
+    left: 50%;
+  }
+}
