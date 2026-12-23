@@ -28,14 +28,14 @@ import {
   ThaiCornerOrnament,
 } from "@/components/cultural-ornaments";
 import {
-  buildGridCells,
-  createMapGrid,
-  gridStepForZoom,
+  addAreaLayers,
+  buildAreas,
+  clusterAreas,
+  loadAreaShapes,
   PIN_ZOOM,
-  type GridCell,
-  type GridVihara,
-  type MapGrid,
-} from "@/lib/map-grid";
+  type AreaCluster,
+  type AreaVihara,
+} from "@/lib/map-areas";
 import { createLightPaths, type LightPaths } from "@/lib/map-light-paths";
 import { loadStdiMapStyle } from "@/lib/map-theme";
 import { VIHARA_COORDINATES } from "@/lib/vihara-coordinates";
@@ -393,10 +393,10 @@ export function IndonesiaViharaMap({
   const [mapReady, setMapReady] = useState(false);
   const [zoomLevel, setZoomLevel] = useState<number>(INDONESIA_VIEW.zoom);
   const [homeZoom, setHomeZoom] = useState<number>(INDONESIA_VIEW.zoom);
-  // Size of the grid squares in degrees; 0 shows a pin per vihara instead
-  const [gridStep, setGridStep] = useState(() =>
-    gridStepForZoom(INDONESIA_VIEW.zoom)
-  );
+  const [areaShapes, setAreaShapes] = useState<any>(null);
+  const [clusters, setClusters] = useState<AreaCluster[]>([]);
+  // Zoomed in: a pin per vihara instead of a counter per area
+  const [showPins, setShowPins] = useState(false);
   const [scrollActive, setScrollActive] = useState(false);
   const [flightsEnded, setFlightsEnded] = useState(0);
   const [animated, setAnimated] = useState(false);
@@ -462,8 +462,7 @@ export function IndonesiaViharaMap({
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
   const lightPathsRef = useRef<LightPaths | null>(null);
-  const gridRef = useRef<MapGrid | null>(null);
-  const openCellRef = useRef<(key: string) => void>(() => {});
+  const openAreaRef = useRef<(viharaId: number) => void>(() => {});
   const boundsReleasedRef = useRef(false);
   const splitLayoutRef = useRef<HTMLDivElement | null>(null);
   const markerSetRef = useRef<string>("");
@@ -519,7 +518,7 @@ export function IndonesiaViharaMap({
       .slice(0, 12);
   }, [allViharaWithRegion, searchQuery]);
 
-  const gridViharas = useMemo<GridVihara[]>(
+  const domesticViharas = useMemo<AreaVihara[]>(
     () =>
       regionGroups
         .filter((region) => !region.isInternational)
@@ -527,21 +526,31 @@ export function IndonesiaViharaMap({
           region.items.map((v) => ({
             id: v.id,
             regionId: region.id,
+            city: v.kota,
             coords: v.coords,
           }))
         ),
     [regionGroups]
   );
-  const gridCells = useMemo(
-    () => buildGridCells(gridViharas, gridStep),
-    [gridViharas, gridStep]
+  const areas = useMemo(
+    () => (areaShapes ? buildAreas(areaShapes, domesticViharas) : []),
+    [areaShapes, domesticViharas]
   );
+
+  // Keeps the current list when the grouping is unchanged, so markers stay put
+  const regroupMarkers = (zoom: number) => {
+    setShowPins(zoom >= PIN_ZOOM);
+    if (zoom >= PIN_ZOOM) return;
+    const next = clusterAreas(areas, zoom);
+    const signature = (list: AreaCluster[]) => list.map((c) => c.key).join("|");
+    setClusters((prev) => (signature(prev) === signature(next) ? prev : next));
+  };
 
   const flyToIndonesia = () => {
     const map = mapInstanceRef.current;
     if (!map) return;
     const camera = getIndonesiaCamera(map);
-    setGridStep(gridStepForZoom(camera.zoom));
+    regroupMarkers(camera.zoom);
     isFlyingRef.current = true;
     map.flyTo({
       ...camera,
@@ -552,16 +561,16 @@ export function IndonesiaViharaMap({
     });
   };
 
-  // A square with one region opens it; otherwise zoom in until its pins show
-  const openCell = (cell: GridCell) => {
+  // A counter with one region opens it; otherwise zoom in until its pins show
+  const openCluster = (cluster: AreaCluster) => {
     const map = mapInstanceRef.current;
     if (!map) return;
-    if (cell.regionIds.length === 1) {
-      selectRegion(cell.regionIds[0]);
+    if (cluster.regionIds.length === 1) {
+      selectRegion(cluster.regionIds[0]);
       return;
     }
-    const coords = gridViharas
-      .filter((v) => cell.viharaIds.includes(v.id))
+    const coords = domesticViharas
+      .filter((v) => cluster.viharaIds.includes(v.id))
       .map((v) => v.coords);
     const lats = coords.map((c) => c[0]);
     const lons = coords.map((c) => c[1]);
@@ -573,7 +582,7 @@ export function IndonesiaViharaMap({
       { padding: 60, maxZoom: 11 }
     );
     if (!camera) return;
-    setGridStep(0);
+    setShowPins(true);
     isFlyingRef.current = true;
     map.flyTo({
       center: camera.center,
@@ -583,9 +592,9 @@ export function IndonesiaViharaMap({
       essential: true,
     });
   };
-  openCellRef.current = (key) => {
-    const cell = gridCells.find((c) => c.key === key);
-    if (cell) openCell(cell);
+  openAreaRef.current = (viharaId) => {
+    const cluster = clusters.find((c) => c.viharaIds.includes(viharaId));
+    if (cluster) openCluster(cluster);
   };
 
   const selectRegion = (regionId: string | null) => {
@@ -699,9 +708,6 @@ export function IndonesiaViharaMap({
         map.once("style.load", () => {
           if (!cancelled) {
             mapInstanceRef.current = map;
-            gridRef.current = createMapGrid(map, (key) =>
-              openCellRef.current(key)
-            );
             lightPathsRef.current = createLightPaths(map);
             setZoomLevel(Number(map.getZoom().toFixed(2)));
             setMapReady(true);
@@ -716,7 +722,6 @@ export function IndonesiaViharaMap({
       cancelled = true;
       lightPathsRef.current?.destroy();
       lightPathsRef.current = null;
-      gridRef.current = null;
       markerSetRef.current = "";
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
@@ -761,7 +766,7 @@ export function IndonesiaViharaMap({
       if (!comingFromAbroad) return;
     }
 
-    if (activeRegion) setGridStep(0);
+    if (activeRegion) setShowPins(true);
 
     if (activeVihara) {
       const [lat, lon] = activeVihara.coords;
@@ -797,16 +802,28 @@ export function IndonesiaViharaMap({
     lockAfterFlight();
   }, [activeRegion, activeVihara, mapReady]);
 
-  // Follow manual zooming. Flights set the grid for their destination up front,
-  // so markers are not rebuilt on every frame of the way there.
+  // Follow manual zooming. Flights group markers for their destination up front,
+  // so they are not rebuilt on every frame of the way there.
   useEffect(() => {
     if (!mapReady || isFlyingRef.current) return;
-    setGridStep(gridStepForZoom(zoomLevel));
-  }, [zoomLevel, flightsEnded, mapReady]);
+    regroupMarkers(zoomLevel);
+  }, [areas, zoomLevel, flightsEnded, mapReady]);
 
   useEffect(() => {
-    if (mapReady) gridRef.current?.setCells(gridStep, gridCells);
-  }, [gridStep, gridCells, mapReady]);
+    let cancelled = false;
+    loadAreaShapes().then((shapes) => {
+      if (!cancelled) setAreaShapes(shapes);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady || !areaShapes || map.getSource("vihara-areas")) return;
+    addAreaLayers(map, areaShapes, (id) => openAreaRef.current(id));
+  }, [areaShapes, mapReady]);
 
   // Scrolling moves the page until the map is clicked. Touch screens work the
   // same way: one finger scrolls the page until the map is tapped.
@@ -863,18 +880,19 @@ export function IndonesiaViharaMap({
     lightPathsRef.current?.setAnimated(animated);
   }, [animated, mapReady]);
 
-  // Render markers: a counter per grid square, or a pin per vihara when zoomed in
+  // Render markers: a counter per area, or a pin per vihara when zoomed in
   useEffect(() => {
     const map = mapInstanceRef.current;
     const maplibregl = window.maplibregl;
     if (!map || !maplibregl || !mapReady) return;
+    if (!showPins && clusters.length === 0) return; // outlines still loading
 
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
     // Play the entrance only for a new set of markers, not when one is selected
     const markerSet =
-      gridStep === 0 ? "pins" : gridCells.map((c) => c.key).join("|");
+      showPins ? "pins" : clusters.map((c) => c.key).join("|");
     const isNewSet = markerSetRef.current !== markerSet;
     const isFirstSet = markerSetRef.current === "";
     markerSetRef.current = markerSet;
@@ -887,37 +905,41 @@ export function IndonesiaViharaMap({
       );
     };
     if (isNewSet) {
-      const half = gridStep / 2;
-      const points =
-        gridStep === 0
-          ? gridViharas.map((v) => v.coords)
-          : gridCells.map((c) => [c.south + half, c.west + half]);
+      const points = (showPins ? domesticViharas : clusters).map((item) =>
+        "center" in item ? item.center : item.coords
+      );
       lightPathsRef.current?.setPoints(points.map(([lat, lon]) => [lon, lat]));
     }
 
-    if (gridStep > 0) {
-      gridCells.forEach((cell, index) => {
-        const names = cell.regionIds
-          .map((id) => regionGroups.find((r) => r.id === id)?.label ?? id)
-          .join(", ");
+    if (!showPins) {
+      clusters.forEach((cluster, index) => {
         const el = document.createElement("button");
         el.type = "button";
-        el.className = "ml-cluster-pin ml-grid-count";
+        el.className = "ml-cluster-pin ml-area-count";
         el.innerHTML = `
-          <span class="ml-pin-orb">${cell.viharaIds.length}</span>
-          <span class="ml-pin-tag">${names}</span>
+          <span class="ml-pin-orb">${cluster.viharaIds.length}</span>
+          <span class="ml-pin-tag">${cluster.label}</span>
         `;
         applyEntrance(el, index);
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          openCell(cell);
+          openCluster(cluster);
         });
 
-        const marker = new maplibregl.Marker({ element: el, anchor: "center" })
-          .setLngLat([cell.west + gridStep / 2, cell.south + gridStep / 2])
+        const [lat, lon] = cluster.center;
+        // Sits just above the area, so the counter doesn't hide its shape
+        const marker = new maplibregl.Marker({
+          element: el,
+          anchor: "bottom",
+          offset: [0, -5],
+        })
+          .setLngLat([lon, lat])
           .addTo(map);
         // Set after creation: MapLibre replaces the label with "Map marker"
-        el.setAttribute("aria-label", `${names}: ${cell.viharaIds.length} vihara`);
+        el.setAttribute(
+          "aria-label",
+          `${cluster.label}: ${cluster.viharaIds.length} vihara`
+        );
         markersRef.current.push(marker);
       });
     } else {
@@ -953,10 +975,9 @@ export function IndonesiaViharaMap({
   }, [
     activeRegion,
     allViharaWithRegion,
-    gridCells,
-    gridStep,
-    gridViharas,
-    regionGroups,
+    clusters,
+    domesticViharas,
+    showPins,
     selectedViharaId,
     mapReady,
   ]);
@@ -981,8 +1002,8 @@ export function IndonesiaViharaMap({
             Jejaring Dhamma <em>dari Sumatera hingga Papua.</em>
           </h1>
           <p>
-            Kotak berwarna menandai wilayah yang memiliki vihara STDI. Klik
-            kotaknya atau perbesar peta untuk melihat titik setiap vihara.
+            Kota dan kabupaten yang memiliki vihara STDI disorot pada peta. Klik
+            wilayahnya atau perbesar peta untuk melihat titik setiap vihara.
           </p>
         </div>
 
@@ -1431,16 +1452,16 @@ export function IndonesiaViharaMap({
                 <h2>Persebaran Nasional STDI</h2>
                 <p>
                   Menampilkan <strong>{viharaList.length} vihara</strong> di{" "}
-                  <strong>{regionGroups.length} wilayah</strong>. Klik kotak
-                  berwarna di peta atau pilih kota pada dropdown untuk melihat
-                  titik dan alamat tiap vihara.
+                  <strong>{regionGroups.length} wilayah</strong>. Klik
+                  wilayah berwarna di peta atau pilih kota pada dropdown untuk
+                  melihat titik dan alamat tiap vihara.
                 </p>
-                <ul className="map-grid-legend">
+                <ul className="map-area-legend">
                   <li>
-                    <span className="map-grid-swatch is-active" /> Ada vihara
+                    <span className="map-area-swatch is-active" /> Ada vihara
                   </li>
                   <li>
-                    <span className="map-grid-swatch" /> Belum ada vihara
+                    <span className="map-area-swatch" /> Belum ada vihara
                   </li>
                 </ul>
                 <Link href="/vihara" className="button-light map-popup-cta">
