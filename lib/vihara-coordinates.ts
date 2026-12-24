@@ -18,7 +18,7 @@ export const VIHARA_COORDINATES: Record<number, [number, number]> = {
   13: [-6.3652, 106.4725], // Santi Sukha Arama — Tenjo, Bogor
   14: [24.6961, 84.9965], // Vihara Indonesia Bodhgaya — Bodhgaya, India
   15: [-6.1098, 106.7345], // Vihara Buddha Dharma Citaviriyo — Kamal Muara, Jakarta Utara
-  16: [-6.1398, 106.7324], // Cetiya Pannasikkha — Mutiara Taman Palem, Cengkareng, Jakarta Barat
+  16: [-6.138111, 106.730972], // Cetiya Pannasikkha — Mutiara Taman Palem, Cengkareng, Jakarta Barat
   17: [-6.1338, 106.7276], // Vihara Samakkhidham — Taman Palem Lestari, Cengkareng, Jakarta Barat
   18: [-6.1978, 106.8352], // Vihara Buddha Metta Arama — Menteng, Jakarta Pusat
   19: [-6.1538, 106.8975], // Cetiya Tiratana Parami — Kelapa Gading Barat, Jakarta Utara
